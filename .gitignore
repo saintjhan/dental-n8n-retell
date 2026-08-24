@@ -1,0 +1,30 @@
+# Laravel
+/vendor
+/node_modules
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+/bootstrap/cache/*.php
+.env
+.env.backup
+.env.production
+.phpunit.result.cache
+Homestead.json
+Homestead.yaml
+npm-debug.log
+yarn-error.log
+auth.json
+
+# Guest-uploaded media (don't want these in git history)
+/storage/app/public/*
+!/storage/app/public/.gitkeep
+
+# SQLite database (contains real guest data)
+/database/database.sqlite
+/database/*.sqlite
+
+# IDE / OS junk
+.DS_Store
+.idea
+.vscode

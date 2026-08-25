@@ -36,6 +36,7 @@ class AppointmentWebhookController extends Controller
             'notes' => ['nullable', 'string'],
             'call_id' => ['nullable', 'string', 'max:255'],
             'event_id' => ['nullable', 'string', 'max:255'],
+            'channel' => ['nullable', 'in:voice,chat'],
         ]);
 
         if ($validator->fails()) {
@@ -45,9 +46,13 @@ class AppointmentWebhookController extends Controller
             ], 422);
         }
 
+        $validated = $validator->validated();
+        $channel = $validated['channel'] ?? 'voice';
+        unset($validated['channel']);
+
         $appointment = Appointment::create([
-            ...$validator->validated(),
-            'source' => 'ai_voice',
+            ...$validated,
+            'source' => $channel === 'chat' ? 'ai_chat' : 'ai_voice',
             'status' => 'confirmed',
         ]);
 
@@ -65,11 +70,11 @@ class AppointmentWebhookController extends Controller
         ]);
 
         $appointment = Appointment::whereRaw('LOWER(patient_name) = ?', [strtolower($request->patient_name)])
-   	 ->where('phone', $request->phone)
-   	 ->where('scheduled_at', '>=', now())
-   	 ->where('status', 'confirmed')
-   	 ->orderBy('scheduled_at', 'asc')
-   	 ->first();
+            ->where('phone', $request->phone)
+            ->where('scheduled_at', '>=', now())
+            ->where('status', 'confirmed')
+            ->orderBy('scheduled_at', 'asc')
+            ->first();
 
         if (!$appointment) {
             return response()->json(['found' => false]);

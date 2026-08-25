@@ -2,7 +2,7 @@
 
 use App\Http\Controllers\Api\AppointmentWebhookController;
 use App\Http\Controllers\Api\RetellWebCallController;
-use App\Http\Controllers\Api\VapiWebCallController;
+use App\Http\Controllers\Api\ChatController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('n8n.token')->post('/appointments', [AppointmentWebhookController::class, 'store']);
@@ -14,3 +14,5 @@ Route::middleware('n8n.token')->post('/appointments/reschedule', [AppointmentWeb
 
 Route::post('/retell/web-call', [RetellWebCallController::class, 'store']);
 Route::post('/retell/end-call', [RetellWebCallController::class, 'endCall']);
+
+Route::post('/chat/message', [ChatController::class, 'store']);

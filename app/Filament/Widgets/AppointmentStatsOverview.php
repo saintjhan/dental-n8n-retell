@@ -15,7 +15,8 @@ class AppointmentStatsOverview extends BaseWidget
         $total = Appointment::count();
         $confirmed = Appointment::where('status', 'confirmed')->count();
         $pending = Appointment::where('status', 'pending')->count();
-        $aiBooked = Appointment::where('source', 'ai_voice')->count();
+        $aiVoiceBooked = Appointment::where('source', 'ai_voice')->count();
+        $aiChatBooked = Appointment::where('source', 'ai_chat')->count();
 
         return [
             Stat::make('Total appointments', $total)
@@ -27,9 +28,13 @@ class AppointmentStatsOverview extends BaseWidget
             Stat::make('Pending', $pending)
                 ->color('warning'),
 
-            Stat::make('Booked via Arianna (AI)', $aiBooked)
+            Stat::make('Booked via Arianna (Voice)', $aiVoiceBooked)
                 ->description('Voice agent bookings')
                 ->color('primary'),
+
+            Stat::make('Booked via Arianna (Chat)', $aiChatBooked)
+                ->description('Chat widget bookings')
+                ->color('info'),
         ];
     }
 }

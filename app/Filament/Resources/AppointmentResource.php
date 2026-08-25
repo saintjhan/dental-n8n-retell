@@ -41,6 +41,7 @@ class AppointmentResource extends Resource
                     Forms\Components\Select::make('source')
                         ->options([
                             'ai_voice' => 'Arianna (AI voice agent)',
+                            'ai_chat' => 'Arianna (AI chat agent)',
                             'website_form' => 'Website form',
                             'manual' => 'Added manually',
                         ])
@@ -68,7 +69,7 @@ class AppointmentResource extends Resource
                     Forms\Components\TextInput::make('call_id')
                         ->label('Voice agent call ID')
                         ->maxLength(255)
-                        ->helperText('Optional reference from your voice agent provider (Vapi, Retell, etc.)'),
+                        ->helperText('Optional reference from Retell, if this appointment came from a voice call.'),
                 ]),
 
             Forms\Components\Textarea::make('notes')
@@ -101,11 +102,13 @@ class AppointmentResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true)
                     ->color(fn(string $state): string => match ($state) {
                         'ai_voice' => 'primary',
+                        'ai_chat' => 'info',
                         'website_form' => 'gray',
                         default => 'gray',
                     })
                     ->formatStateUsing(fn(string $state): string => match ($state) {
-                        'ai_voice' => 'Arianna (AI)',
+                        'ai_voice' => 'Arianna (Voice)',
+                        'ai_chat' => 'Arianna (Chat)',
                         'website_form' => 'Website form',
                         default => 'Manual',
                     }),
@@ -135,7 +138,8 @@ class AppointmentResource extends Resource
                     ]),
                 Tables\Filters\SelectFilter::make('source')
                     ->options([
-                        'ai_voice' => 'Arianna (AI)',
+                        'ai_voice' => 'Arianna (Voice)',
+                        'ai_chat' => 'Arianna (Chat)',
                         'website_form' => 'Website form',
                         'manual' => 'Manual',
                     ]),

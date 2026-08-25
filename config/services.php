@@ -37,17 +37,13 @@ return [
 
     'n8n' => [
         'token' => env('N8N_API_TOKEN'),
+        'chat_webhook_url' => env('N8N_CHAT_WEBHOOK_URL'),
+        'chat_webhook_token' => env('N8N_CHAT_WEBHOOK_TOKEN'),
     ],
 
     'retell' => [
         'api_key' => env('RETELL_API_KEY'),
         'agent_id' => env('RETELL_AGENT_ID'),
-    ],
-
-    'vapi' => [
-        'private_key' => env('VAPI_PRIVATE_API_KEY'),
-        'assistant_id' => env('VAPI_ASSISTANT_ID'),
-        'public_key' => env('VAPI_PUBLIC_KEY'),
     ],
 
 ];

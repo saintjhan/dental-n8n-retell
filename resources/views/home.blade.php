@@ -9,7 +9,9 @@
     <link rel="icon" type="image/x-icon" href="{{ asset('images/tooth.ico') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap"
+        rel="stylesheet">
     <style>
         :root {
             --teal-900: #0a1a2e;
@@ -590,6 +592,358 @@
             stroke: var(--white);
         }
 
+        /* ---------- Chat widget trigger ---------- */
+        .chat-fab {
+            position: fixed;
+            bottom: calc(24px + 58px + 14px + env(safe-area-inset-bottom, 0px));
+            right: calc(24px + env(safe-area-inset-right, 0px));
+            z-index: 100;
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--teal-700), var(--teal-500));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 26px rgba(15, 118, 110, 0.4);
+            cursor: pointer;
+            border: none;
+        }
+
+        .chat-fab svg {
+            width: 24px;
+            height: 24px;
+            stroke: var(--white);
+        }
+
+        /* ---------- Chat widget panel ---------- */
+        .chat-panel {
+            position: fixed;
+            bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+            right: calc(24px + env(safe-area-inset-right, 0px));
+            z-index: 210;
+            width: 360px;
+            max-width: calc(100vw - 32px);
+            height: 520px;
+            max-height: calc(100vh - 120px);
+            background: var(--white);
+            border-radius: 22px;
+            box-shadow: var(--shadow-modal);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            font-family: 'Nunito', sans-serif;
+            opacity: 0;
+            transform: translateY(16px);
+            transition: opacity .18s ease, transform .18s ease;
+        }
+
+        .chat-panel.open {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .chat-panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 16px 18px;
+            background: linear-gradient(135deg, var(--teal-700), var(--teal-500));
+            color: var(--white);
+        }
+
+        .chat-panel-header-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-panel-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .chat-panel-avatar svg {
+            width: 18px;
+            height: 18px;
+            stroke: var(--white);
+        }
+
+        .chat-panel-header h4 {
+            font-size: 15px;
+            font-family: 'Baloo 2', sans-serif;
+            margin: 0;
+        }
+
+        .chat-panel-header p {
+            font-size: 11.5px;
+            opacity: 0.9;
+            margin: 0;
+        }
+
+        .chat-panel-close {
+            background: none;
+            border: none;
+            color: var(--white);
+            font-size: 18px;
+            cursor: pointer;
+            line-height: 1;
+            padding: 4px;
+            opacity: 0.9;
+        }
+
+        .chat-panel-close:hover {
+            opacity: 1;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: var(--bg-tint-a);
+        }
+
+        .chat-bubble {
+            max-width: 82%;
+            padding: 10px 13px;
+            border-radius: 16px;
+            font-size: 13.5px;
+            line-height: 1.45;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .chat-bubble.agent {
+            align-self: flex-start;
+            background: var(--white);
+            color: var(--ink);
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 1px 4px rgba(10, 60, 70, 0.08);
+        }
+
+        .chat-bubble.user {
+            align-self: flex-end;
+            background: var(--teal-700);
+            color: var(--white);
+            border-bottom-right-radius: 4px;
+        }
+
+        .chat-bubble.error {
+            align-self: center;
+            background: #fdecea;
+            color: var(--danger);
+            font-size: 12.5px;
+            text-align: center;
+        }
+
+        .chat-typing {
+            align-self: flex-start;
+            display: flex;
+            gap: 4px;
+            padding: 12px 14px;
+            background: var(--white);
+            border-radius: 16px;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 1px 4px rgba(10, 60, 70, 0.08);
+        }
+
+        .chat-typing span {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--gray-600);
+            opacity: 0.5;
+            animation: chatTyping 1.2s infinite ease-in-out;
+        }
+
+        .chat-typing span:nth-child(2) {
+            animation-delay: .15s;
+        }
+
+        .chat-typing span:nth-child(3) {
+            animation-delay: .3s;
+        }
+
+        @keyframes chatTyping {
+
+            0%,
+            60%,
+            100% {
+                opacity: 0.35;
+                transform: translateY(0);
+            }
+
+            30% {
+                opacity: 1;
+                transform: translateY(-3px);
+            }
+        }
+
+        .chat-input-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            padding: 12px;
+            border-top: 1px solid var(--gray-300);
+            background: var(--white);
+        }
+
+        .chat-input-row textarea {
+            flex: 1;
+            resize: none;
+            border: 1.5px solid var(--gray-300);
+            border-radius: 14px;
+            padding: 10px 12px;
+            font-size: 13.5px;
+            font-family: 'Nunito', sans-serif;
+            color: var(--ink);
+            max-height: 90px;
+            outline: none;
+            transition: border-color .15s ease, box-shadow .15s ease;
+        }
+
+        .chat-input-row textarea:focus {
+            border-color: var(--teal-500);
+            box-shadow: 0 0 0 4px rgba(15, 181, 196, 0.15);
+        }
+
+        .chat-send-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: var(--teal-700);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background .15s ease, opacity .15s ease;
+        }
+
+        .chat-send-btn:hover {
+            background: var(--teal-500);
+        }
+
+        .chat-send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .chat-send-btn svg {
+            width: 17px;
+            height: 17px;
+            stroke: var(--white);
+        }
+
+        @media (max-width: 480px) {
+            .chat-panel {
+                right: 16px;
+                left: 16px;
+                width: auto;
+                bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+                height: min(520px, 55vh);
+                max-height: 55vh;
+            }
+
+            .chat-fab {
+                right: calc(16px + env(safe-area-inset-right, 0px));
+                width: 50px;
+                height: 50px;
+            }
+        }
+
+        /* ---------- Chat-or-voice chooser ---------- */
+        .chooser-modal {
+            background: var(--white);
+            border-radius: 26px;
+            padding: 30px 26px;
+            max-width: 380px;
+            width: 100%;
+            box-shadow: var(--shadow-modal);
+            text-align: center;
+            position: relative;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        .chooser-modal h3 {
+            font-family: 'Baloo 2', sans-serif;
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .chooser-subtext {
+            font-size: 13px;
+            color: var(--gray-600);
+            margin-bottom: 22px;
+            line-height: 1.5;
+        }
+
+        .chooser-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .chooser-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 20px 12px;
+            border: 1.5px solid var(--gray-300);
+            border-radius: 18px;
+            background: #fbfefe;
+            cursor: pointer;
+            transition: border-color .15s ease, background .15s ease, transform .15s ease;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        .chooser-option:hover {
+            border-color: var(--teal-500);
+            background: var(--teal-100);
+            transform: translateY(-2px);
+        }
+
+        .chooser-option-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-blue), var(--teal-500));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chooser-option-icon svg {
+            width: 20px;
+            height: 20px;
+            stroke: var(--white);
+        }
+
+        .chooser-option-label {
+            font-family: 'Baloo 2', sans-serif;
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--ink);
+        }
+
+        .chooser-option-desc {
+            font-size: 11.5px;
+            color: var(--gray-600);
+        }
+
         /* ---------- Modal (voice agent connect) ---------- */
 
         .overlay {
@@ -609,9 +963,9 @@
 
         .modal {
             background: var(--white);
-            border-radius: 28px;
-            padding: 34px 28px 26px;
-            max-width: 380px;
+            border-radius: 24px;
+            padding: 28px 22px 22px;
+            max-width: 340px;
             width: 100%;
             box-shadow: var(--shadow-modal);
             text-align: center;
@@ -640,7 +994,7 @@
         /* ---- mascot stage ---- */
         .modal-stage {
             position: relative;
-            height: 130px;
+            height: 112px;
             display: flex;
             align-items: flex-end;
             justify-content: center;
@@ -790,7 +1144,7 @@
             font-size: 13.5px;
             color: var(--gray-600);
             line-height: 1.5;
-            margin: 0 auto 20px;
+            margin: 0 auto 14px;
             max-width: 290px;
         }
 
@@ -809,7 +1163,7 @@
             font-family: 'Baloo 2', sans-serif;
             font-weight: 700;
             font-size: 14.5px;
-            padding: 13px 10px;
+            padding: 11px 10px;
             border-radius: 25px;
         }
 
@@ -836,7 +1190,7 @@
             font-size: 12.5px;
             color: var(--teal-700);
             font-weight: 700;
-            margin-top: 14px;
+            margin-top: 10px;
             min-height: 16px;
         }
 
@@ -867,7 +1221,7 @@
         }
 
         .form-field {
-            margin-bottom: 14px;
+            margin-bottom: 10px;
         }
 
         .form-field label {
@@ -875,7 +1229,7 @@
             font-size: 12.5px;
             font-weight: 800;
             color: var(--ink);
-            margin-bottom: 6px;
+            margin-bottom: 4px;
             letter-spacing: .1px;
         }
 
@@ -885,7 +1239,7 @@
 
         .form-field input {
             width: 100%;
-            padding: 12px 14px;
+            padding: 10px 14px;
             border: 1.5px solid var(--gray-300);
             background: #fbfefe;
             border-radius: 13px;
@@ -914,7 +1268,7 @@
         .form-note {
             font-size: 11.5px;
             color: var(--gray-600);
-            margin: 2px 0 20px;
+            margin: 2px 0 14px;
         }
 
         #startCallBtn:disabled {
@@ -1853,6 +2207,24 @@
         }
 
         /* =====================================================
+           BREAKPOINT: tablets and compact desktop screens
+           ===================================================== */
+        @media (min-width: 481px) and (max-width: 1024px) {
+            .overlay {
+                padding: 16px;
+            }
+
+            .modal {
+                max-width: 330px;
+                padding: 26px 20px 20px;
+            }
+
+            .modal-stage {
+                height: 112px;
+            }
+        }
+
+        /* =====================================================
            BREAKPOINT: phones
            ===================================================== */
         @media (max-width: 480px) {
@@ -1973,17 +2345,18 @@
             }
 
             .modal {
-                padding: 26px 20px 20px;
-                border-radius: 22px;
+                max-width: min(320px, calc(100vw - 24px));
+                padding: 22px 16px 18px;
+                border-radius: 20px;
             }
 
             .modal-stage {
-                height: 110px;
+                height: 90px;
             }
 
             .call-fab {
-                width: 52px;
-                height: 52px;
+                width: 50px;
+                height: 50px;
                 bottom: calc(18px + env(safe-area-inset-bottom, 0px));
                 right: calc(18px + env(safe-area-inset-right, 0px));
             }
@@ -2183,10 +2556,13 @@
                         <span class="tooth-runner-speed s2"></span>
                         <span class="tooth-runner-speed s3"></span>
                         <svg class="tooth-runner" viewBox="0 0 64 76" fill="none">
-                            <path d="M32 2C18 2 6 10 6 26c0 16 8 26 10 38 1 6 5 10 9 10s6-6 7-14c1-6 0-10 0-10s-1 4 0 10c1 8 3 14 7 14s8-4 9-10c2-12 10-22 10-38C58 10 46 2 32 2Z" fill="var(--white)" />
+                            <path
+                                d="M32 2C18 2 6 10 6 26c0 16 8 26 10 38 1 6 5 10 9 10s6-6 7-14c1-6 0-10 0-10s-1 4 0 10c1 8 3 14 7 14s8-4 9-10c2-12 10-22 10-38C58 10 46 2 32 2Z"
+                                fill="var(--white)" />
                             <circle cx="23" cy="26" r="3.4" fill="var(--teal-700)" />
                             <circle cx="41" cy="26" r="3.4" fill="var(--teal-700)" />
-                            <path d="M24 37c3 3 13 3 16 0" stroke="var(--teal-700)" stroke-width="2.2" stroke-linecap="round" />
+                            <path d="M24 37c3 3 13 3 16 0" stroke="var(--teal-700)" stroke-width="2.2"
+                                stroke-linecap="round" />
                             <circle cx="15" cy="30" r="3.5" fill="var(--coral)" opacity="0.65" />
                             <circle cx="49" cy="30" r="3.5" fill="var(--coral)" opacity="0.65" />
                         </svg>
@@ -2238,7 +2614,7 @@
                     </svg>
                 </div>
                 <div>
-                    <div class="label">Voice agent</div>
+                    <div class="label">AI Agent</div>
                     <div class="value">Arianna is online</div>
                 </div>
             </div>
@@ -2459,60 +2835,92 @@
                 <div class="cta-tooth-field">
                     <!-- floating ghost tooth silhouette -->
                     <svg class="cta-tooth cta-tooth-ghost" viewBox="0 0 64 76" fill="none">
-                        <path d="M32 2C18 2 6 10 6 26c0 16 8 26 10 38 1 6 5 10 9 10s6-6 7-14c1-6 0-10 0-10s-1 4 0 10c1 8 3 14 7 14s8-4 9-10c2-12 10-22 10-38C58 10 46 2 32 2Z" fill="var(--white)" />
+                        <path
+                            d="M32 2C18 2 6 10 6 26c0 16 8 26 10 38 1 6 5 10 9 10s6-6 7-14c1-6 0-10 0-10s-1 4 0 10c1 8 3 14 7 14s8-4 9-10c2-12 10-22 10-38C58 10 46 2 32 2Z"
+                            fill="var(--white)" />
                     </svg>
 
                     <!-- friendly tooth buddy peeking in -->
                     <svg class="cta-tooth cta-tooth-buddy" viewBox="0 0 64 76" fill="none">
-                        <path d="M32 2C18 2 6 10 6 26c0 16 8 26 10 38 1 6 5 10 9 10s6-6 7-14c1-6 0-10 0-10s-1 4 0 10c1 8 3 14 7 14s8-4 9-10c2-12 10-22 10-38C58 10 46 2 32 2Z" fill="var(--white)" opacity="0.95" />
+                        <path
+                            d="M32 2C18 2 6 10 6 26c0 16 8 26 10 38 1 6 5 10 9 10s6-6 7-14c1-6 0-10 0-10s-1 4 0 10c1 8 3 14 7 14s8-4 9-10c2-12 10-22 10-38C58 10 46 2 32 2Z"
+                            fill="var(--white)" opacity="0.95" />
                         <circle cx="23" cy="26" r="3.4" fill="var(--teal-700)" />
                         <circle cx="41" cy="26" r="3.4" fill="var(--teal-700)" />
-                        <path d="M24 37c3 3 13 3 16 0" stroke="var(--teal-700)" stroke-width="2.2" stroke-linecap="round" />
+                        <path d="M24 37c3 3 13 3 16 0" stroke="var(--teal-700)" stroke-width="2.2"
+                            stroke-linecap="round" />
                         <circle cx="15" cy="30" r="3.5" fill="var(--coral)" opacity="0.65" />
                         <circle cx="49" cy="30" r="3.5" fill="var(--coral)" opacity="0.65" />
                     </svg>
 
                     <!-- extra scattered mascots + outline teeth filling the banner -->
                     <svg class="cta-tooth cta-tooth-t1" viewBox="0 0 64 76" fill="none">
-                        <path d="M32 2C18 2 6 10 6 26c0 16 8 26 10 38 1 6 5 10 9 10s6-6 7-14c1-6 0-10 0-10s-1 4 0 10c1 8 3 14 7 14s8-4 9-10c2-12 10-22 10-38C58 10 46 2 32 2Z" fill="var(--white)" opacity="0.9" />
+                        <path
+                            d="M32 2C18 2 6 10 6 26c0 16 8 26 10 38 1 6 5 10 9 10s6-6 7-14c1-6 0-10 0-10s-1 4 0 10c1 8 3 14 7 14s8-4 9-10c2-12 10-22 10-38C58 10 46 2 32 2Z"
+                            fill="var(--white)" opacity="0.9" />
                         <circle cx="23" cy="26" r="3" fill="var(--teal-700)" />
                         <circle cx="41" cy="26" r="3" fill="var(--teal-700)" />
-                        <path d="M24 36c3 3 13 3 16 0" stroke="var(--teal-700)" stroke-width="2" stroke-linecap="round" />
+                        <path d="M24 36c3 3 13 3 16 0" stroke="var(--teal-700)" stroke-width="2"
+                            stroke-linecap="round" />
                     </svg>
 
-                    <svg class="cta-tooth cta-tooth-t2" viewBox="0 0 64 76" fill="none" stroke="var(--white)" stroke-width="3">
-                        <path d="M32 2C18 2 6 10 6 26c0 16 8 26 10 38 1 6 5 10 9 10s6-6 7-14c1-6 0-10 0-10s-1 4 0 10c1 8 3 14 7 14s8-4 9-10c2-12 10-22 10-38C58 10 46 2 32 2Z" />
+                    <svg class="cta-tooth cta-tooth-t2" viewBox="0 0 64 76" fill="none" stroke="var(--white)"
+                        stroke-width="3">
+                        <path
+                            d="M32 2C18 2 6 10 6 26c0 16 8 26 10 38 1 6 5 10 9 10s6-6 7-14c1-6 0-10 0-10s-1 4 0 10c1 8 3 14 7 14s8-4 9-10c2-12 10-22 10-38C58 10 46 2 32 2Z" />
                     </svg>
 
-                    <svg class="cta-tooth cta-tooth-t3" viewBox="0 0 64 76" fill="none" stroke="var(--white)" stroke-width="3">
-                        <path d="M32 2C18 2 6 10 6 26c0 16 8 26 10 38 1 6 5 10 9 10s6-6 7-14c1-6 0-10 0-10s-1 4 0 10c1 8 3 14 7 14s8-4 9-10c2-12 10-22 10-38C58 10 46 2 32 2Z" />
+                    <svg class="cta-tooth cta-tooth-t3" viewBox="0 0 64 76" fill="none" stroke="var(--white)"
+                        stroke-width="3">
+                        <path
+                            d="M32 2C18 2 6 10 6 26c0 16 8 26 10 38 1 6 5 10 9 10s6-6 7-14c1-6 0-10 0-10s-1 4 0 10c1 8 3 14 7 14s8-4 9-10c2-12 10-22 10-38C58 10 46 2 32 2Z" />
                     </svg>
 
                     <svg class="cta-tooth cta-tooth-t4" viewBox="0 0 64 76" fill="none">
-                        <path d="M32 2C18 2 6 10 6 26c0 16 8 26 10 38 1 6 5 10 9 10s6-6 7-14c1-6 0-10 0-10s-1 4 0 10c1 8 3 14 7 14s8-4 9-10c2-12 10-22 10-38C58 10 46 2 32 2Z" fill="var(--white)" />
+                        <path
+                            d="M32 2C18 2 6 10 6 26c0 16 8 26 10 38 1 6 5 10 9 10s6-6 7-14c1-6 0-10 0-10s-1 4 0 10c1 8 3 14 7 14s8-4 9-10c2-12 10-22 10-38C58 10 46 2 32 2Z"
+                            fill="var(--white)" />
                     </svg>
 
-                    <svg class="cta-tooth cta-tooth-t5" viewBox="0 0 64 76" fill="none" stroke="var(--white)" stroke-width="3">
-                        <path d="M32 2C18 2 6 10 6 26c0 16 8 26 10 38 1 6 5 10 9 10s6-6 7-14c1-6 0-10 0-10s-1 4 0 10c1 8 3 14 7 14s8-4 9-10c2-12 10-22 10-38C58 10 46 2 32 2Z" />
+                    <svg class="cta-tooth cta-tooth-t5" viewBox="0 0 64 76" fill="none" stroke="var(--white)"
+                        stroke-width="3">
+                        <path
+                            d="M32 2C18 2 6 10 6 26c0 16 8 26 10 38 1 6 5 10 9 10s6-6 7-14c1-6 0-10 0-10s-1 4 0 10c1 8 3 14 7 14s8-4 9-10c2-12 10-22 10-38C58 10 46 2 32 2Z" />
                     </svg>
 
-                    <svg class="cta-tooth cta-tooth-t6" viewBox="0 0 64 76" fill="none" stroke="var(--white)" stroke-width="3">
-                        <path d="M32 2C18 2 6 10 6 26c0 16 8 26 10 38 1 6 5 10 9 10s6-6 7-14c1-6 0-10 0-10s-1 4 0 10c1 8 3 14 7 14s8-4 9-10c2-12 10-22 10-38C58 10 46 2 32 2Z" />
+                    <svg class="cta-tooth cta-tooth-t6" viewBox="0 0 64 76" fill="none" stroke="var(--white)"
+                        stroke-width="3">
+                        <path
+                            d="M32 2C18 2 6 10 6 26c0 16 8 26 10 38 1 6 5 10 9 10s6-6 7-14c1-6 0-10 0-10s-1 4 0 10c1 8 3 14 7 14s8-4 9-10c2-12 10-22 10-38C58 10 46 2 32 2Z" />
                     </svg>
 
-                    <svg class="cta-tooth cta-tooth-t7" viewBox="0 0 64 76" fill="none" stroke="var(--white)" stroke-width="3">
-                        <path d="M32 2C18 2 6 10 6 26c0 16 8 26 10 38 1 6 5 10 9 10s6-6 7-14c1-6 0-10 0-10s-1 4 0 10c1 8 3 14 7 14s8-4 9-10c2-12 10-22 10-38C58 10 46 2 32 2Z" />
+                    <svg class="cta-tooth cta-tooth-t7" viewBox="0 0 64 76" fill="none" stroke="var(--white)"
+                        stroke-width="3">
+                        <path
+                            d="M32 2C18 2 6 10 6 26c0 16 8 26 10 38 1 6 5 10 9 10s6-6 7-14c1-6 0-10 0-10s-1 4 0 10c1 8 3 14 7 14s8-4 9-10c2-12 10-22 10-38C58 10 46 2 32 2Z" />
                     </svg>
 
                     <svg class="cta-tooth cta-tooth-t8" viewBox="0 0 64 76" fill="none">
-                        <path d="M32 2C18 2 6 10 6 26c0 16 8 26 10 38 1 6 5 10 9 10s6-6 7-14c1-6 0-10 0-10s-1 4 0 10c1 8 3 14 7 14s8-4 9-10c2-12 10-22 10-38C58 10 46 2 32 2Z" fill="var(--white)" />
+                        <path
+                            d="M32 2C18 2 6 10 6 26c0 16 8 26 10 38 1 6 5 10 9 10s6-6 7-14c1-6 0-10 0-10s-1 4 0 10c1 8 3 14 7 14s8-4 9-10c2-12 10-22 10-38C58 10 46 2 32 2Z"
+                            fill="var(--white)" />
                     </svg>
 
-                    <svg class="cta-sparkle" viewBox="0 0 24 24"><path d="M12 0l2 10 10 2-10 2-2 10-2-10L0 12l10-2Z" fill="var(--sparkle-gold)" /></svg>
-                    <svg class="cta-sparkle cta-sparkle-s2" viewBox="0 0 24 24"><path d="M12 0l2 10 10 2-10 2-2 10-2-10L0 12l10-2Z" fill="var(--white)" /></svg>
-                    <svg class="cta-sparkle cta-sparkle-s3" viewBox="0 0 24 24"><path d="M12 0l2 10 10 2-10 2-2 10-2-10L0 12l10-2Z" fill="var(--sparkle-gold)" /></svg>
-                    <svg class="cta-sparkle cta-sparkle-s4" viewBox="0 0 24 24"><path d="M12 0l2 10 10 2-10 2-2 10-2-10L0 12l10-2Z" fill="var(--white)" /></svg>
-                    <svg class="cta-sparkle cta-sparkle-s5" viewBox="0 0 24 24"><path d="M12 0l2 10 10 2-10 2-2 10-2-10L0 12l10-2Z" fill="var(--sparkle-gold)" /></svg>
+                    <svg class="cta-sparkle" viewBox="0 0 24 24">
+                        <path d="M12 0l2 10 10 2-10 2-2 10-2-10L0 12l10-2Z" fill="var(--sparkle-gold)" />
+                    </svg>
+                    <svg class="cta-sparkle cta-sparkle-s2" viewBox="0 0 24 24">
+                        <path d="M12 0l2 10 10 2-10 2-2 10-2-10L0 12l10-2Z" fill="var(--white)" />
+                    </svg>
+                    <svg class="cta-sparkle cta-sparkle-s3" viewBox="0 0 24 24">
+                        <path d="M12 0l2 10 10 2-10 2-2 10-2-10L0 12l10-2Z" fill="var(--sparkle-gold)" />
+                    </svg>
+                    <svg class="cta-sparkle cta-sparkle-s4" viewBox="0 0 24 24">
+                        <path d="M12 0l2 10 10 2-10 2-2 10-2-10L0 12l10-2Z" fill="var(--white)" />
+                    </svg>
+                    <svg class="cta-sparkle cta-sparkle-s5" viewBox="0 0 24 24">
+                        <path d="M12 0l2 10 10 2-10 2-2 10-2-10L0 12l10-2Z" fill="var(--sparkle-gold)" />
+                    </svg>
                 </div>
 
                 <h2>Ready to smile brighter?</h2>
@@ -2611,77 +3019,169 @@
         </svg>
     </button>
 
-    <!-- In-browser voice-agent modal -->
-    <div class="overlay" id="overlay">
-        <div class="modal">
-            <button class="close-x" id="closeModal" aria-label="Close">✕</button>
+    <!-- Floating chat trigger -->
+    <button class="chat-fab" id="chatFabBtn" aria-label="Chat with Arianna to book, reschedule, or cancel">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path
+                d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z" />
+        </svg>
+    </button>
 
-            <div class="modal-stage">
-                <!-- background half-tooth peeking -->
-                <svg class="modal-tooth modal-tooth-back" width="42" height="50" viewBox="0 0 64 76" fill="none">
-                    <path d="M32 2C18 2 6 10 6 26c0 16 8 26 10 38 1 6 5 10 9 10s6-6 7-14c1-6 0-10 0-10s-1 4 0 10c1 8 3 14 7 14s8-4 9-10c2-12 10-22 10-38C58 10 46 2 32 2Z" fill="var(--teal-100)" />
-                </svg>
-
-                <div class="orb idle" id="orb">
-                    <svg viewBox="0 0 24 24" fill="none">
-                        <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Z" fill="var(--white)" />
-                        <path d="M19 11a7 7 0 0 1-14 0M12 18v3" stroke="var(--white)" stroke-width="1.8" stroke-linecap="round" />
+    <!-- Chat widget panel -->
+    <div class="chat-panel" id="chatPanel">
+        <div class="chat-panel-header">
+            <div class="chat-panel-header-info">
+                <div class="chat-panel-avatar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="8" r="3" />
+                        <path d="M5 21a7 7 0 0 1 14 0" />
                     </svg>
                 </div>
-                <div class="sound-ring"></div>
-                <div class="sound-ring r2"></div>
-
-                <!-- left tooth character -->
-                <svg class="modal-tooth modal-tooth-left" width="48" height="56" viewBox="0 0 64 76" fill="none">
-                    <path d="M32 2C18 2 6 10 6 26c0 16 8 26 10 38 1 6 5 10 9 10s6-6 7-14c1-6 0-10 0-10s-1 4 0 10c1 8 3 14 7 14s8-4 9-10c2-12 10-22 10-38C58 10 46 2 32 2Z" fill="var(--white)" stroke="var(--tooth-outline)" stroke-width="2" />
-                    <circle cx="23" cy="26" r="3.4" fill="var(--tooth-ink)" />
-                    <circle cx="41" cy="26" r="3.4" fill="var(--tooth-ink)" />
-                    <path d="M24 37c3 3 13 3 16 0" stroke="var(--tooth-ink)" stroke-width="2.2" stroke-linecap="round" />
-                    <circle cx="15" cy="30" r="3.5" fill="var(--tooth-blush)" opacity="0.7" />
-                    <circle cx="49" cy="30" r="3.5" fill="var(--tooth-blush)" opacity="0.7" />
-                </svg>
-
-                <!-- right tooth character -->
-                <svg class="modal-tooth modal-tooth-right" width="42" height="50" viewBox="0 0 64 76" fill="none">
-                    <path d="M32 2C18 2 6 10 6 26c0 16 8 26 10 38 1 6 5 10 9 10s6-6 7-14c1-6 0-10 0-10s-1 4 0 10c1 8 3 14 7 14s8-4 9-10c2-12 10-22 10-38C58 10 46 2 32 2Z" fill="var(--white)" stroke="var(--tooth-outline)" stroke-width="2" />
-                    <path d="M19 25c1.5-2 5-2 6.5 0" stroke="var(--tooth-ink)" stroke-width="2.2" stroke-linecap="round" />
-                    <path d="M38 25c1.5-2 5-2 6.5 0" stroke="var(--tooth-ink)" stroke-width="2.2" stroke-linecap="round" />
-                    <ellipse cx="32" cy="36" rx="6" ry="4.5" fill="var(--tooth-ink)" />
-                    <circle cx="49" cy="30" r="3.3" fill="var(--tooth-blush)" opacity="0.7" />
-                </svg>
-
-                <svg class="modal-sparkle" style="top:2px; left:24px; width:14px;" viewBox="0 0 24 24"><path d="M12 0l2 10 10 2-10 2-2 10-2-10L0 12l10-2Z" fill="var(--sparkle-gold)" /></svg>
-                <svg class="modal-sparkle" style="top:16px; right:20px; width:10px; animation-delay:.9s;" viewBox="0 0 24 24"><path d="M12 0l2 10 10 2-10 2-2 10-2-10L0 12l10-2Z" fill="var(--coral)" /></svg>
-            </div>
-
-            <h3>Talk to Arianna</h3>
-            <p id="modalSubtext">Fill in your details below so Arianna doesn't have to ask you to spell everything out
-                loud.</p>
-
-            <div id="preCallForm">
-                <div class="form-field">
-                    <label for="patientName">Full Name <span class="required-mark">*</span></label>
-                    <input type="text" id="patientName" placeholder="Jan Sy" autocomplete="name">
+                <div>
+                    <h4>Chat with Arianna</h4>
+                    <p>Book, reschedule, or cancel</p>
                 </div>
-                <div class="form-field">
-                    <label for="patientEmail">Email <span class="required-mark">*</span></label>
-                    <input type="email" id="patientEmail" placeholder="jan@email.com" autocomplete="email">
-                </div>
-                <div class="form-field">
-                    <label for="patientPhone">Phone Number <span class="required-mark">*</span></label>
-                    <input type="tel" id="patientPhone" placeholder="09123456789" autocomplete="tel">
-                </div>
-                <p class="form-note">All fields are required before you can start the call.</p>
             </div>
-
-            <div id="transcriptBox" class="transcript-box" style="display:none;"></div>
-            <div class="modal-actions">
-                <button class="btn-secondary" id="cancelBtn">Close</button>
-                <button class="btn-primary" id="startCallBtn" style="justify-content:center;" disabled>Start
-                    Call</button>
-            </div>
-            <div class="status-text" id="statusText"></div>
+            <button class="chat-panel-close" id="chatPanelClose" aria-label="Close chat">✕</button>
         </div>
+
+        <div class="chat-messages" id="chatMessages"></div>
+
+        <div class="chat-input-row">
+            <textarea id="chatInput" rows="1" placeholder="Type a message…" maxlength="1000"></textarea>
+            <button class="chat-send-btn" id="chatSendBtn" aria-label="Send message" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M22 2 11 13" />
+                    <path d="M22 2 15 22l-4-9-9-4 20-7Z" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Chat-or-voice chooser -->
+    <div class="overlay" id="chooserOverlay">
+        <div class="chooser-modal">
+            <button class="close-x" id="chooserClose" aria-label="Close">✕</button>
+            <h3>How would you like to reach Arianna?</h3>
+            <p class="chooser-subtext">Book, reschedule, or cancel an appointment either way — just pick what's
+                easiest for you.</p>
+            <div class="chooser-options">
+                <button class="chooser-option" id="chooserChatOption">
+                    <span class="chooser-option-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <path
+                                d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z" />
+                        </svg>
+                    </span>
+                    <span class="chooser-option-label">Chat</span>
+                    <span class="chooser-option-desc">Type your message</span>
+                </button>
+                <button class="chooser-option" id="chooserVoiceOption">
+                    <span class="chooser-option-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <path
+                                d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+                        </svg>
+                    </span>
+                    <span class="chooser-option-label">Voice Call</span>
+                    <span class="chooser-option-desc">Talk out loud</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- In-browser voice-agent modal -->
+    <div class="overlay" id="overlay">
+    <div class="modal">
+        <button class="close-x" id="closeModal" aria-label="Close">✕</button>
+
+        <div class="modal-stage">
+            <!-- background half-tooth peeking -->
+            <svg class="modal-tooth modal-tooth-back" width="42" height="50" viewBox="0 0 64 76"
+                fill="none">
+                <path
+                    d="M32 2C18 2 6 10 6 26c0 16 8 26 10 38 1 6 5 10 9 10s6-6 7-14c1-6 0-10 0-10s-1 4 0 10c1 8 3 14 7 14s8-4 9-10c2-12 10-22 10-38C58 10 46 2 32 2Z"
+                    fill="var(--teal-100)" />
+            </svg>
+
+            <div class="orb idle" id="orb">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Z" fill="var(--white)" />
+                    <path d="M19 11a7 7 0 0 1-14 0M12 18v3" stroke="var(--white)" stroke-width="1.8"
+                        stroke-linecap="round" />
+                </svg>
+            </div>
+            <div class="sound-ring"></div>
+            <div class="sound-ring r2"></div>
+
+            <!-- left tooth character -->
+            <svg class="modal-tooth modal-tooth-left" width="48" height="56" viewBox="0 0 64 76"
+                fill="none">
+                <path
+                    d="M32 2C18 2 6 10 6 26c0 16 8 26 10 38 1 6 5 10 9 10s6-6 7-14c1-6 0-10 0-10s-1 4 0 10c1 8 3 14 7 14s8-4 9-10c2-12 10-22 10-38C58 10 46 2 32 2Z"
+                    fill="var(--white)" stroke="var(--tooth-outline)" stroke-width="2" />
+                <circle cx="23" cy="26" r="3.4" fill="var(--tooth-ink)" />
+                <circle cx="41" cy="26" r="3.4" fill="var(--tooth-ink)" />
+                <path d="M24 37c3 3 13 3 16 0" stroke="var(--tooth-ink)" stroke-width="2.2" stroke-linecap="round" />
+                <circle cx="15" cy="30" r="3.5" fill="var(--tooth-blush)" opacity="0.7" />
+                <circle cx="49" cy="30" r="3.5" fill="var(--tooth-blush)" opacity="0.7" />
+            </svg>
+
+            <!-- right tooth character -->
+            <svg class="modal-tooth modal-tooth-right" width="42" height="50" viewBox="0 0 64 76"
+                fill="none">
+                <path
+                    d="M32 2C18 2 6 10 6 26c0 16 8 26 10 38 1 6 5 10 9 10s6-6 7-14c1-6 0-10 0-10s-1 4 0 10c1 8 3 14 7 14s8-4 9-10c2-12 10-22 10-38C58 10 46 2 32 2Z"
+                    fill="var(--white)" stroke="var(--tooth-outline)" stroke-width="2" />
+                <path d="M19 25c1.5-2 5-2 6.5 0" stroke="var(--tooth-ink)" stroke-width="2.2"
+                    stroke-linecap="round" />
+                <path d="M38 25c1.5-2 5-2 6.5 0" stroke="var(--tooth-ink)" stroke-width="2.2"
+                    stroke-linecap="round" />
+                <ellipse cx="32" cy="36" rx="6" ry="4.5" fill="var(--tooth-ink)" />
+                <circle cx="49" cy="30" r="3.3" fill="var(--tooth-blush)" opacity="0.7" />
+            </svg>
+
+            <svg class="modal-sparkle" style="top:2px; left:24px; width:14px;" viewBox="0 0 24 24">
+                <path d="M12 0l2 10 10 2-10 2-2 10-2-10L0 12l10-2Z" fill="var(--sparkle-gold)" />
+            </svg>
+            <svg class="modal-sparkle" style="top:16px; right:20px; width:10px; animation-delay:.9s;"
+                viewBox="0 0 24 24">
+                <path d="M12 0l2 10 10 2-10 2-2 10-2-10L0 12l10-2Z" fill="var(--coral)" />
+            </svg>
+        </div>
+
+        <h3>Talk to Arianna</h3>
+        <p id="modalSubtext">Fill in your details below so Arianna doesn't have to ask you to spell everything out
+            loud.</p>
+
+        <div id="preCallForm">
+            <div class="form-field">
+                <label for="patientName">Full Name <span class="required-mark">*</span></label>
+                <input type="text" id="patientName" placeholder="Jan Sy" autocomplete="name">
+            </div>
+            <div class="form-field">
+                <label for="patientEmail">Email <span class="required-mark">*</span></label>
+                <input type="email" id="patientEmail" placeholder="jan@email.com" autocomplete="email">
+            </div>
+            <div class="form-field">
+                <label for="patientPhone">Phone Number <span class="required-mark">*</span></label>
+                <input type="tel" id="patientPhone" placeholder="09123456789" autocomplete="tel">
+            </div>
+            <p class="form-note">All fields are required before you can start the call.</p>
+        </div>
+
+        <div id="transcriptBox" class="transcript-box" style="display:none;"></div>
+        <div class="modal-actions">
+            <button class="btn-secondary" id="cancelBtn">Close</button>
+            <button class="btn-primary" id="startCallBtn" style="justify-content:center;" disabled>Start
+                Call</button>
+        </div>
+        <div class="status-text" id="statusText"></div>
+    </div>
     </div>
 
     <script type="module">
@@ -2781,12 +3281,12 @@
             validatePreCallForm();
         }
 
-        document.getElementById('talkBtn').addEventListener('click', openModal);
-        document.getElementById('fabBtn').addEventListener('click', openModal);
-        document.getElementById('bookBtn').addEventListener('click', openModal);
-        document.getElementById('patientsCallBtn').addEventListener('click', openModal);
-        const ctaTalkBtn = document.getElementById('ctaTalkBtn');
-        if (ctaTalkBtn) ctaTalkBtn.addEventListener('click', openModal);
+        // talkBtn, fabBtn, bookBtn, patientsCallBtn, and ctaTalkBtn no longer
+        // open this voice modal directly — they open the chat-or-voice
+        // chooser instead (see the chooser script near the end of the page),
+        // which calls this function once the guest picks "Voice Call".
+        window.openAriannaVoiceModal = openModal;
+
         document.getElementById('viewServicesBtn').addEventListener('click', () => {
             document.getElementById('services').scrollIntoView({
                 behavior: 'smooth'
@@ -2861,9 +3361,9 @@
                 const contentType = res.headers.get('content-type') || '';
                 if (!contentType.includes('application/json')) {
                     throw new Error(
-                        res.ok
-                            ? 'Unexpected response from the server. Please try again.'
-                            : `The server returned an error (status ${res.status}). Please try again shortly.`
+                        res.ok ?
+                        'Unexpected response from the server. Please try again.' :
+                        `The server returned an error (status ${res.status}). Please try again shortly.`
                     );
                 }
 
@@ -3021,6 +3521,224 @@
             });
 
             onScroll();
+        })();
+    </script>
+
+    <script>
+        // ---------- Chat widget (Arianna via text, same n8n workflow as voice) ----------
+        (function() {
+            const chatFabBtn = document.getElementById('chatFabBtn');
+            const chatPanel = document.getElementById('chatPanel');
+            const chatPanelClose = document.getElementById('chatPanelClose');
+            const chatMessages = document.getElementById('chatMessages');
+            const chatInput = document.getElementById('chatInput');
+            const chatSendBtn = document.getElementById('chatSendBtn');
+
+            let chatOpen = false;
+            let sending = false;
+            let greeted = false;
+
+            function getOrCreateId(storageKey) {
+                let id = localStorage.getItem(storageKey);
+                if (!id) {
+                    id = (window.crypto && typeof window.crypto.randomUUID === 'function') ?
+                        window.crypto.randomUUID() :
+                        'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+                            const r = Math.random() * 16 | 0;
+                            const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                            return v.toString(16);
+                        });
+                    localStorage.setItem(storageKey, id);
+                }
+                return id;
+            }
+
+            const chatClientId = getOrCreateId('chat_client_id');
+            const chatSessionId = getOrCreateId('chat_session_id');
+
+            function scrollToBottom() {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            function addBubble(text, role) {
+                const bubble = document.createElement('div');
+                bubble.className = 'chat-bubble ' + role;
+                bubble.textContent = text;
+                chatMessages.appendChild(bubble);
+                scrollToBottom();
+                return bubble;
+            }
+
+            function showTyping() {
+                const typing = document.createElement('div');
+                typing.className = 'chat-typing';
+                typing.id = 'chatTypingIndicator';
+                typing.innerHTML = '<span></span><span></span><span></span>';
+                chatMessages.appendChild(typing);
+                scrollToBottom();
+            }
+
+            function hideTyping() {
+                const typing = document.getElementById('chatTypingIndicator');
+                if (typing) typing.remove();
+            }
+
+            function autoResize() {
+                chatInput.style.height = 'auto';
+                chatInput.style.height = Math.min(chatInput.scrollHeight, 90) + 'px';
+            }
+
+            function updateSendState() {
+                chatSendBtn.disabled = sending || chatInput.value.trim().length === 0;
+            }
+
+            async function sendMessage() {
+                const text = chatInput.value.trim();
+                if (!text || sending) return;
+
+                sending = true;
+                addBubble(text, 'user');
+                chatInput.value = '';
+                autoResize();
+                updateSendState();
+                showTyping();
+
+                try {
+                    const res = await fetch('/api/chat/message', {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers: {
+                            'X-Client-ID': chatClientId,
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            session_id: chatSessionId,
+                            message: text
+                        })
+                    });
+
+                    const contentType = res.headers.get('content-type') || '';
+                    if (!contentType.includes('application/json')) {
+                        throw new Error('Unexpected response from the server. Please try again.');
+                    }
+
+                    const data = await res.json();
+                    hideTyping();
+
+                    if (!res.ok || !data.success) {
+                        addBubble(data.message || "Sorry, I couldn't process that. Please try again.", 'error');
+                        return;
+                    }
+
+                    addBubble(data.reply || "Sorry, I didn't catch that — could you rephrase?", 'agent');
+                } catch (err) {
+                    hideTyping();
+                    addBubble('Connection problem. Please check your internet and try again.', 'error');
+                    console.error('Chat error:', err);
+                } finally {
+                    sending = false;
+                    updateSendState();
+                }
+            }
+
+            function openChat() {
+                chatPanel.classList.add('open');
+                chatOpen = true;
+
+                if (!greeted) {
+                    greeted = true;
+                    addBubble(
+                        "Hi! I'm Arianna. I can help you book, reschedule, or cancel an appointment - What would you like to do?",
+                        'agent');
+                }
+
+                chatInput.focus();
+            }
+
+            function closeChat() {
+                chatPanel.classList.remove('open');
+                chatOpen = false;
+            }
+
+            // Exposed so the chat-or-voice chooser (see the next script block)
+            // can open the chat panel when the guest picks "Chat".
+            window.openAriannaChat = openChat;
+
+            chatFabBtn.addEventListener('click', () => {
+                if (chatOpen) {
+                    closeChat();
+                } else {
+                    openChat();
+                }
+            });
+
+            chatPanelClose.addEventListener('click', closeChat);
+
+            chatInput.addEventListener('input', () => {
+                autoResize();
+                updateSendState();
+            });
+
+            chatInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+
+            chatSendBtn.addEventListener('click', sendMessage);
+        })();
+    </script>
+
+    <script>
+        // ---------- Chat-or-voice chooser ----------
+        // "Book Online", "Talk to Receptionist", the floating call button,
+        // "Talk to Arianna →", and the bottom CTA all used to jump straight
+        // into a voice call. Now they open this chooser first so the guest
+        // decides whether they'd rather type or talk. The dedicated chat
+        // bubble (chatFabBtn) is unambiguous already, so it still opens chat
+        // directly without going through here.
+        (function() {
+            const chooserOverlay = document.getElementById('chooserOverlay');
+            const chooserClose = document.getElementById('chooserClose');
+            const chooserChatOption = document.getElementById('chooserChatOption');
+            const chooserVoiceOption = document.getElementById('chooserVoiceOption');
+
+            const triggerIds = ['talkBtn', 'fabBtn', 'bookBtn', 'patientsCallBtn', 'ctaTalkBtn'];
+
+            function openChooser() {
+                chooserOverlay.classList.add('open');
+            }
+
+            function closeChooser() {
+                chooserOverlay.classList.remove('open');
+            }
+
+            triggerIds.forEach((id) => {
+                const btn = document.getElementById(id);
+                if (btn) btn.addEventListener('click', openChooser);
+            });
+
+            chooserClose.addEventListener('click', closeChooser);
+
+            chooserOverlay.addEventListener('click', (e) => {
+                if (e.target === chooserOverlay) closeChooser();
+            });
+
+            chooserChatOption.addEventListener('click', () => {
+                closeChooser();
+                if (typeof window.openAriannaChat === 'function') {
+                    window.openAriannaChat();
+                }
+            });
+
+            chooserVoiceOption.addEventListener('click', () => {
+                closeChooser();
+                if (typeof window.openAriannaVoiceModal === 'function') {
+                    window.openAriannaVoiceModal();
+                }
+            });
         })();
     </script>
 

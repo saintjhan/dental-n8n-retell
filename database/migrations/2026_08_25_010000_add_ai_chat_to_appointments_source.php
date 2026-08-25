@@ -14,9 +14,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        DB::statement(
-            "ALTER TABLE appointments MODIFY COLUMN source ENUM('ai_voice', 'ai_chat', 'website_form', 'manual') NOT NULL DEFAULT 'website_form'"
-        );
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement(
+                "ALTER TABLE appointments MODIFY COLUMN source ENUM('ai_voice', 'ai_chat', 'website_form', 'manual') NOT NULL DEFAULT 'website_form'"
+            );
+        }
     }
 
     public function down(): void
@@ -25,8 +27,10 @@ return new class extends Migration
             ->where('source', 'ai_chat')
             ->update(['source' => 'ai_voice']);
 
-        DB::statement(
-            "ALTER TABLE appointments MODIFY COLUMN source ENUM('ai_voice', 'website_form', 'manual') NOT NULL DEFAULT 'website_form'"
-        );
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement(
+                "ALTER TABLE appointments MODIFY COLUMN source ENUM('ai_voice', 'website_form', 'manual') NOT NULL DEFAULT 'website_form'"
+            );
+        }
     }
 };

@@ -3096,92 +3096,93 @@
 
     <!-- In-browser voice-agent modal -->
     <div class="overlay" id="overlay">
-    <div class="modal">
-        <button class="close-x" id="closeModal" aria-label="Close">✕</button>
+        <div class="modal">
+            <button class="close-x" id="closeModal" aria-label="Close">✕</button>
 
-        <div class="modal-stage">
-            <!-- background half-tooth peeking -->
-            <svg class="modal-tooth modal-tooth-back" width="42" height="50" viewBox="0 0 64 76"
-                fill="none">
-                <path
-                    d="M32 2C18 2 6 10 6 26c0 16 8 26 10 38 1 6 5 10 9 10s6-6 7-14c1-6 0-10 0-10s-1 4 0 10c1 8 3 14 7 14s8-4 9-10c2-12 10-22 10-38C58 10 46 2 32 2Z"
-                    fill="var(--teal-100)" />
-            </svg>
+            <div class="modal-stage">
+                <!-- background half-tooth peeking -->
+                <svg class="modal-tooth modal-tooth-back" width="42" height="50" viewBox="0 0 64 76"
+                    fill="none">
+                    <path
+                        d="M32 2C18 2 6 10 6 26c0 16 8 26 10 38 1 6 5 10 9 10s6-6 7-14c1-6 0-10 0-10s-1 4 0 10c1 8 3 14 7 14s8-4 9-10c2-12 10-22 10-38C58 10 46 2 32 2Z"
+                        fill="var(--teal-100)" />
+                </svg>
 
-            <div class="orb idle" id="orb">
-                <svg viewBox="0 0 24 24" fill="none">
-                    <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Z" fill="var(--white)" />
-                    <path d="M19 11a7 7 0 0 1-14 0M12 18v3" stroke="var(--white)" stroke-width="1.8"
+                <div class="orb idle" id="orb">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Z" fill="var(--white)" />
+                        <path d="M19 11a7 7 0 0 1-14 0M12 18v3" stroke="var(--white)" stroke-width="1.8"
+                            stroke-linecap="round" />
+                    </svg>
+                </div>
+                <div class="sound-ring"></div>
+                <div class="sound-ring r2"></div>
+
+                <!-- left tooth character -->
+                <svg class="modal-tooth modal-tooth-left" width="48" height="56" viewBox="0 0 64 76"
+                    fill="none">
+                    <path
+                        d="M32 2C18 2 6 10 6 26c0 16 8 26 10 38 1 6 5 10 9 10s6-6 7-14c1-6 0-10 0-10s-1 4 0 10c1 8 3 14 7 14s8-4 9-10c2-12 10-22 10-38C58 10 46 2 32 2Z"
+                        fill="var(--white)" stroke="var(--tooth-outline)" stroke-width="2" />
+                    <circle cx="23" cy="26" r="3.4" fill="var(--tooth-ink)" />
+                    <circle cx="41" cy="26" r="3.4" fill="var(--tooth-ink)" />
+                    <path d="M24 37c3 3 13 3 16 0" stroke="var(--tooth-ink)" stroke-width="2.2"
                         stroke-linecap="round" />
+                    <circle cx="15" cy="30" r="3.5" fill="var(--tooth-blush)" opacity="0.7" />
+                    <circle cx="49" cy="30" r="3.5" fill="var(--tooth-blush)" opacity="0.7" />
+                </svg>
+
+                <!-- right tooth character -->
+                <svg class="modal-tooth modal-tooth-right" width="42" height="50" viewBox="0 0 64 76"
+                    fill="none">
+                    <path
+                        d="M32 2C18 2 6 10 6 26c0 16 8 26 10 38 1 6 5 10 9 10s6-6 7-14c1-6 0-10 0-10s-1 4 0 10c1 8 3 14 7 14s8-4 9-10c2-12 10-22 10-38C58 10 46 2 32 2Z"
+                        fill="var(--white)" stroke="var(--tooth-outline)" stroke-width="2" />
+                    <path d="M19 25c1.5-2 5-2 6.5 0" stroke="var(--tooth-ink)" stroke-width="2.2"
+                        stroke-linecap="round" />
+                    <path d="M38 25c1.5-2 5-2 6.5 0" stroke="var(--tooth-ink)" stroke-width="2.2"
+                        stroke-linecap="round" />
+                    <ellipse cx="32" cy="36" rx="6" ry="4.5" fill="var(--tooth-ink)" />
+                    <circle cx="49" cy="30" r="3.3" fill="var(--tooth-blush)" opacity="0.7" />
+                </svg>
+
+                <svg class="modal-sparkle" style="top:2px; left:24px; width:14px;" viewBox="0 0 24 24">
+                    <path d="M12 0l2 10 10 2-10 2-2 10-2-10L0 12l10-2Z" fill="var(--sparkle-gold)" />
+                </svg>
+                <svg class="modal-sparkle" style="top:16px; right:20px; width:10px; animation-delay:.9s;"
+                    viewBox="0 0 24 24">
+                    <path d="M12 0l2 10 10 2-10 2-2 10-2-10L0 12l10-2Z" fill="var(--coral)" />
                 </svg>
             </div>
-            <div class="sound-ring"></div>
-            <div class="sound-ring r2"></div>
 
-            <!-- left tooth character -->
-            <svg class="modal-tooth modal-tooth-left" width="48" height="56" viewBox="0 0 64 76"
-                fill="none">
-                <path
-                    d="M32 2C18 2 6 10 6 26c0 16 8 26 10 38 1 6 5 10 9 10s6-6 7-14c1-6 0-10 0-10s-1 4 0 10c1 8 3 14 7 14s8-4 9-10c2-12 10-22 10-38C58 10 46 2 32 2Z"
-                    fill="var(--white)" stroke="var(--tooth-outline)" stroke-width="2" />
-                <circle cx="23" cy="26" r="3.4" fill="var(--tooth-ink)" />
-                <circle cx="41" cy="26" r="3.4" fill="var(--tooth-ink)" />
-                <path d="M24 37c3 3 13 3 16 0" stroke="var(--tooth-ink)" stroke-width="2.2" stroke-linecap="round" />
-                <circle cx="15" cy="30" r="3.5" fill="var(--tooth-blush)" opacity="0.7" />
-                <circle cx="49" cy="30" r="3.5" fill="var(--tooth-blush)" opacity="0.7" />
-            </svg>
+            <h3>Talk to Arianna</h3>
+            <p id="modalSubtext">Fill in your details below so Arianna doesn't have to ask you to spell everything out
+                loud.</p>
 
-            <!-- right tooth character -->
-            <svg class="modal-tooth modal-tooth-right" width="42" height="50" viewBox="0 0 64 76"
-                fill="none">
-                <path
-                    d="M32 2C18 2 6 10 6 26c0 16 8 26 10 38 1 6 5 10 9 10s6-6 7-14c1-6 0-10 0-10s-1 4 0 10c1 8 3 14 7 14s8-4 9-10c2-12 10-22 10-38C58 10 46 2 32 2Z"
-                    fill="var(--white)" stroke="var(--tooth-outline)" stroke-width="2" />
-                <path d="M19 25c1.5-2 5-2 6.5 0" stroke="var(--tooth-ink)" stroke-width="2.2"
-                    stroke-linecap="round" />
-                <path d="M38 25c1.5-2 5-2 6.5 0" stroke="var(--tooth-ink)" stroke-width="2.2"
-                    stroke-linecap="round" />
-                <ellipse cx="32" cy="36" rx="6" ry="4.5" fill="var(--tooth-ink)" />
-                <circle cx="49" cy="30" r="3.3" fill="var(--tooth-blush)" opacity="0.7" />
-            </svg>
-
-            <svg class="modal-sparkle" style="top:2px; left:24px; width:14px;" viewBox="0 0 24 24">
-                <path d="M12 0l2 10 10 2-10 2-2 10-2-10L0 12l10-2Z" fill="var(--sparkle-gold)" />
-            </svg>
-            <svg class="modal-sparkle" style="top:16px; right:20px; width:10px; animation-delay:.9s;"
-                viewBox="0 0 24 24">
-                <path d="M12 0l2 10 10 2-10 2-2 10-2-10L0 12l10-2Z" fill="var(--coral)" />
-            </svg>
-        </div>
-
-        <h3>Talk to Arianna</h3>
-        <p id="modalSubtext">Fill in your details below so Arianna doesn't have to ask you to spell everything out
-            loud.</p>
-
-        <div id="preCallForm">
-            <div class="form-field">
-                <label for="patientName">Full Name <span class="required-mark">*</span></label>
-                <input type="text" id="patientName" placeholder="Jan Sy" autocomplete="name">
+            <div id="preCallForm">
+                <div class="form-field">
+                    <label for="patientName">Full Name <span class="required-mark">*</span></label>
+                    <input type="text" id="patientName" placeholder="Jan Sy" autocomplete="name">
+                </div>
+                <div class="form-field">
+                    <label for="patientEmail">Email <span class="required-mark">*</span></label>
+                    <input type="email" id="patientEmail" placeholder="jan@email.com" autocomplete="email">
+                </div>
+                <div class="form-field">
+                    <label for="patientPhone">Phone Number <span class="required-mark">*</span></label>
+                    <input type="tel" id="patientPhone" placeholder="09123456789" autocomplete="tel">
+                </div>
+                <p class="form-note">All fields are required before you can start the call.</p>
             </div>
-            <div class="form-field">
-                <label for="patientEmail">Email <span class="required-mark">*</span></label>
-                <input type="email" id="patientEmail" placeholder="jan@email.com" autocomplete="email">
-            </div>
-            <div class="form-field">
-                <label for="patientPhone">Phone Number <span class="required-mark">*</span></label>
-                <input type="tel" id="patientPhone" placeholder="09123456789" autocomplete="tel">
-            </div>
-            <p class="form-note">All fields are required before you can start the call.</p>
-        </div>
 
-        <div id="transcriptBox" class="transcript-box" style="display:none;"></div>
-        <div class="modal-actions">
-            <button class="btn-secondary" id="cancelBtn">Close</button>
-            <button class="btn-primary" id="startCallBtn" style="justify-content:center;" disabled>Start
-                Call</button>
+            <div id="transcriptBox" class="transcript-box" style="display:none;"></div>
+            <div class="modal-actions">
+                <button class="btn-secondary" id="cancelBtn">Close</button>
+                <button class="btn-primary" id="startCallBtn" style="justify-content:center;" disabled>Start
+                    Call</button>
+            </div>
+            <div class="status-text" id="statusText"></div>
         </div>
-        <div class="status-text" id="statusText"></div>
-    </div>
     </div>
 
     <script type="module">
@@ -3538,23 +3539,44 @@
             let sending = false;
             let greeted = false;
 
+            function generateUuid() {
+                return (window.crypto && typeof window.crypto.randomUUID === 'function') ?
+                    window.crypto.randomUUID() :
+                    'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+                        const r = Math.random() * 16 | 0;
+                        const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                        return v.toString(16);
+                    });
+            }
+
             function getOrCreateId(storageKey) {
                 let id = localStorage.getItem(storageKey);
                 if (!id) {
-                    id = (window.crypto && typeof window.crypto.randomUUID === 'function') ?
-                        window.crypto.randomUUID() :
-                        'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-                            const r = Math.random() * 16 | 0;
-                            const v = c === 'x' ? r : (r & 0x3 | 0x8);
-                            return v.toString(16);
-                        });
+                    id = generateUuid();
                     localStorage.setItem(storageKey, id);
                 }
                 return id;
             }
 
+            function getOrCreateDailySessionId(storageKey, dateKey) {
+                // Resets once per clinic day (Asia/Manila) so conversation memory
+                // doesn't silently persist across separate visits on different days.
+                const today = new Intl.DateTimeFormat('en-CA', {
+                    timeZone: 'Asia/Manila'
+                }).format(new Date());
+                const storedDate = localStorage.getItem(dateKey);
+                let id = localStorage.getItem(storageKey);
+
+                if (!id || storedDate !== today) {
+                    id = generateUuid();
+                    localStorage.setItem(storageKey, id);
+                    localStorage.setItem(dateKey, today);
+                }
+                return id;
+            }
+
             const chatClientId = getOrCreateId('chat_client_id');
-            const chatSessionId = getOrCreateId('chat_session_id');
+            const chatSessionId = getOrCreateDailySessionId('chat_session_id', 'chat_session_date');
 
             function scrollToBottom() {
                 chatMessages.scrollTop = chatMessages.scrollHeight;

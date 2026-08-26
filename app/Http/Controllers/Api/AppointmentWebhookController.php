@@ -118,6 +118,97 @@ class AppointmentWebhookController extends Controller
         ]);
     }
 
+    public function recallCandidates(Request $request)
+    {
+        $validated = $request->validate([
+            'mode' => ['nullable', 'in:no_show,recall_due'],
+            'days_back' => ['nullable', 'integer', 'min:1', 'max:365'],
+        ]);
+
+        $mode = $validated['mode'] ?? 'no_show';
+        $daysBack = $validated['days_back'] ?? 30;
+
+        $query = Appointment::query();
+
+        if ($mode === 'no_show') {
+            $query->where('status', 'confirmed')
+                ->where('scheduled_at', '<', now())
+                ->where('scheduled_at', '>=', now()->subDays($daysBack));
+        } else {
+            $query->where('status', 'completed')
+                ->where('scheduled_at', '<=', now()->subMonths(6))
+                ->where('scheduled_at', '>=', now()->subMonths(6)->subDays($daysBack));
+        }
+
+        $candidates = $query->orderBy('scheduled_at', 'asc')
+            ->get(['id', 'patient_name', 'phone', 'email', 'scheduled_at', 'status'])
+            ->map(function ($appointment) {
+                return [
+                    'id' => $appointment->id,
+                    'patient_name' => $appointment->patient_name,
+                    'phone' => $appointment->phone,
+                    'email' => $appointment->email,
+                    'status' => $appointment->status,
+                    // Formatted without a 'Z'/offset, matching search() below —
+                    // scheduled_at is stored as naive Asia/Manila local time,
+                    // not UTC, and Eloquent's default JSON cast would otherwise
+                    // tag it "Z" and mislead any consumer that parses it as UTC.
+                    'scheduled_at' => $appointment->scheduled_at?->format('Y-m-d\TH:i:s'),
+                ];
+            });
+
+        return response()->json([
+            'success' => true,
+            'mode' => $mode,
+            'days_back' => $daysBack,
+            'count' => $candidates->count(),
+            'candidates' => $candidates,
+        ]);
+    }
+
+    public function dueReminders(Request $request)
+    {
+        $appointments = Appointment::where('status', 'confirmed')
+            ->whereNull('reminder_sent_at')
+            ->where('scheduled_at', '>=', now()->addMinutes(50))
+            ->where('scheduled_at', '<=', now()->addMinutes(70))
+            ->orderBy('scheduled_at', 'asc')
+            ->get(['id', 'patient_name', 'phone', 'email', 'service', 'scheduled_at'])
+            ->map(function ($appointment) {
+                return [
+                    'id' => $appointment->id,
+                    'patient_name' => $appointment->patient_name,
+                    'phone' => $appointment->phone,
+                    'email' => $appointment->email,
+                    'service' => $appointment->service,
+                    // No 'Z'/offset — see the note in recallCandidates() above.
+                    'scheduled_at' => $appointment->scheduled_at?->format('Y-m-d\TH:i:s'),
+                ];
+            });
+
+        return response()->json([
+            'success' => true,
+            'count' => $appointments->count(),
+            'appointments' => $appointments,
+        ]);
+    }
+
+    public function markReminded(Request $request)
+    {
+        $validated = $request->validate([
+            'appointment_id' => 'required|exists:appointments,id',
+        ]);
+
+        $appointment = Appointment::findOrFail($validated['appointment_id']);
+        $appointment->update(['reminder_sent_at' => now()]);
+
+        return response()->json([
+            'success' => true,
+            'appointment_id' => $appointment->id,
+            'reminder_sent_at' => $appointment->reminder_sent_at,
+        ]);
+    }
+
     public function reschedule(Request $request)
     {
         $validated = $request->validate([

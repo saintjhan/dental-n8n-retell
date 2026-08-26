@@ -19,10 +19,12 @@ class Appointment extends Model
         'source',
         'notes',
         'call_id',
-        'event_id'
+        'event_id',
+        'reminder_sent_at'
     ];
 
     protected $casts = [
         'scheduled_at' => 'datetime',
+        'reminder_sent_at' => 'datetime'
     ];
 }

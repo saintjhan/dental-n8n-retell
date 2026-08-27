@@ -251,4 +251,21 @@ class AppointmentWebhookController extends Controller
         ]);
     }
 
+    public function complete(Request $request)
+    {
+        $validated = $request->validate([
+            'event_id' => 'required|string',
+        ]);
+
+        $appointment = Appointment::where('event_id', $validated['event_id'])->firstOrFail();
+
+        $appointment->update(['status' => 'completed']);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Appointment marked as completed.',
+            'appointment_id' => $appointment->id,
+        ]);
+    }
+
 }

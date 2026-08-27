@@ -20,3 +20,5 @@ Route::post('/chat/message', [ChatController::class, 'store']);
 Route::middleware('n8n.token')->get('/appointments/recall-candidates', [AppointmentWebhookController::class, 'recallCandidates']);
 Route::middleware('n8n.token')->get('/appointments/due-reminders', [AppointmentWebhookController::class, 'dueReminders']);
 Route::middleware('n8n.token')->post('/appointments/mark-reminded', [AppointmentWebhookController::class, 'markReminded']);
+
+Route::middleware('n8n.token')->post('/appointments/complete', [AppointmentWebhookController::class, 'complete']);

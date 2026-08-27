@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
+use App\Services\PhoneNormalizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -30,6 +31,7 @@ class AppointmentWebhookController extends Controller
         $validator = Validator::make($request->all(), [
             'patient_name' => ['required', 'string', 'max:255'],
             'phone' => ['required', 'string', 'max:50'],
+            'country_code' => ['nullable', 'string', 'size:2'],
             'email' => ['nullable', 'email', 'max:255'],
             'service' => ['nullable', 'string', 'max:255'],
             'scheduled_at' => ['nullable', 'date'],
@@ -48,7 +50,19 @@ class AppointmentWebhookController extends Controller
 
         $validated = $validator->validated();
         $channel = $validated['channel'] ?? 'voice';
-        unset($validated['channel']);
+        $countryCode = $validated['country_code'] ?? 'PH';
+        unset($validated['channel'], $validated['country_code']);
+
+        try {
+            $validated['phone'] = PhoneNormalizer::toE164($validated['phone'], $countryCode);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'errors' => $e->errors(),
+            ], 422);
+        }
+
+        $validated['country_code'] = strtoupper($countryCode);
 
         $appointment = Appointment::create([
             ...$validated,
@@ -64,13 +78,20 @@ class AppointmentWebhookController extends Controller
 
     public function search(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'patient_name' => 'required|string',
             'phone' => 'required|string',
+            'country_code' => 'nullable|string|size:2',
         ]);
 
+        try {
+            $normalizedPhone = PhoneNormalizer::toE164($validated['phone'], $validated['country_code'] ?? 'PH');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json(['found' => false]);
+        }
+
         $appointment = Appointment::whereRaw('LOWER(patient_name) = ?', [strtolower($request->patient_name)])
-            ->where('phone', $request->phone)
+            ->where('phone', $normalizedPhone)
             ->where('scheduled_at', '>=', now())
             ->where('status', 'confirmed')
             ->orderBy('scheduled_at', 'asc')

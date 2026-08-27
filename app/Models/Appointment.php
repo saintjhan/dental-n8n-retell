@@ -12,6 +12,7 @@ class Appointment extends Model
     protected $fillable = [
         'patient_name',
         'phone',
+        'country_code',
         'email',
         'service',
         'scheduled_at',

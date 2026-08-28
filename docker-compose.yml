@@ -7,7 +7,7 @@ services:
     volumes:
       # Named volumes persist data across redeploys/rebuilds
       - laravel_storage:/var/www/html/storage
-      - laravel_sqlite:/var/www/html/database
+      - laravel_sqlite_data:/var/www/html/database/data
       # Real public/ files live baked into the image; entrypoint.sh copies
       # them into this shared volume on every start so the separate nginx
       # container can serve them too.
@@ -23,7 +23,7 @@ services:
       LOG_LEVEL: error
 
       DB_CONNECTION: sqlite
-      DB_DATABASE: /var/www/html/database/database.sqlite
+      DB_DATABASE: /var/www/html/database/data/database.sqlite
 
       SESSION_DRIVER: database
       SESSION_DOMAIN: ".jhands.tech"             # <-- change to your real domain
@@ -36,10 +36,35 @@ services:
       RETELL_AGENT_ID: "agent_9d7578129e35fcafe47ec1a40e"                           # <-- fill in
       N8N_API_TOKEN: "CMWyT91eiDisZGEV6tNbyJWDTSuSaZuNfUeoT15F"                             # <-- must match the token n8n sends in its Authorization header
 
+      N8N_CHAT_WEBHOOK_URL: "https://n8n-ocnm.srv1873879.hstgr.cloud/webhook/chat"
+      N8N_CHAT_WEBHOOK_TOKEN: "FZe9K1v0pBEJkW1x2cVrAaFxiItvwqFKl02w8Rzz"
+
+      TURNSTILE_SITE_KEY: 0x4AAAAAAEellvlvxVgh_J4D
+      TURNSTILE_SECRET_KEY: 0x4AAAAAAEellmYSQ51oy37rpIFm-LSZ3SU
+
       ADMIN_EMAIL: "admin@calago.com"                               # <-- fill in, used by AdminUserSeeder
       ADMIN_PASSWORD: "calago@dental2026"                             # <-- fill in, change after first login
     networks:
       - internal
+
+  triage:
+    build:
+      context: ../triage_escalation_crewai
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      OPENAI_API_KEY: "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"
+      TRIAGE_SERVICE_TOKEN: "TnFQ64c5rLRjqePqSs5mjqXdapDGTAeb"
+      EMERGENCY_NOTIFY_WEBHOOK_URL: "https://n8n-ocnm.srv1873879.hstgr.cloud/webhook/emergency-notify"
+      EMERGENCY_NOTIFY_TOKEN: "NvOyU7i6E7i6ZSjbM40qoVuH2JzT9ux9"
+    networks:
+      - internal
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.calago-triage.rule=Host(`triage-calago.jhands.tech`)"
+      - "traefik.http.routers.calago-triage.entrypoints=websecure"
+      - "traefik.http.routers.calago-triage.tls.certresolver=letsencrypt"
+      - "traefik.http.services.calago-triage.loadbalancer.server.port=8001"
 
   web:
     image: nginx:alpine
@@ -60,7 +85,7 @@ services:
 
 volumes:
   laravel_storage:
-  laravel_sqlite:
+  laravel_sqlite_data:
   laravel_public:
 
 networks:

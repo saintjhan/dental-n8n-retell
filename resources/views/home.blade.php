@@ -800,6 +800,16 @@
             background: var(--white);
         }
 
+        #turnstile-container,
+        #chat-turnstile-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 65px;
+            margin: 8px auto;
+            width: 100%;
+        }
+
         .chat-input-row textarea {
             flex: 1;
             resize: none;
@@ -966,7 +976,7 @@
             background: var(--white);
             border-radius: 24px;
             padding: 28px 22px 22px;
-            max-width: 340px;
+            max-width: 400px;
             width: 100%;
             box-shadow: var(--shadow-modal);
             text-align: center;
@@ -3049,6 +3059,7 @@
 
         <div class="chat-messages" id="chatMessages"></div>
 
+        <div id="chat-turnstile-container" aria-label="Security verification"></div>
         <div class="chat-input-row">
             <textarea id="chatInput" rows="1" placeholder="Type a message…" maxlength="1000"></textarea>
             <button class="chat-send-btn" id="chatSendBtn" aria-label="Send message" disabled>
@@ -3233,9 +3244,23 @@
             if (!turnstileContainer || !turnstileSiteKey || !window.turnstile) return false;
             turnstile.render(turnstileContainer, {
                 sitekey: turnstileSiteKey,
-                callback: (token) => { turnstileToken = token; validatePreCallForm(); },
-                'expired-callback': () => { turnstileToken = ''; validatePreCallForm(); },
-                'error-callback': () => { turnstileToken = ''; validatePreCallForm(); },
+                callback: (token) => {
+                    turnstileToken = token;
+                    validatePreCallForm();
+                    setTimeout(() => {
+                        if (turnstileToken === token) turnstileContainer.style.display = 'none';
+                    }, 3000);
+                },
+                'expired-callback': () => {
+                    turnstileToken = '';
+                    turnstileContainer.style.display = '';
+                    validatePreCallForm();
+                },
+                'error-callback': () => {
+                    turnstileToken = '';
+                    turnstileContainer.style.display = '';
+                    validatePreCallForm();
+                },
             });
             return true;
         }
@@ -3562,6 +3587,35 @@
             let chatOpen = false;
             let sending = false;
             let greeted = false;
+            let chatTurnstileToken = '';
+            let chatTurnstileWidgetId = null;
+            const turnstileSiteKey = @json(config('services.turnstile.site_key'));
+            const chatTurnstileContainer = document.getElementById('chat-turnstile-container');
+
+            function renderChatTurnstile() {
+                if (chatTurnstileWidgetId !== null || !turnstileSiteKey ||
+                    !chatTurnstileContainer || !window.turnstile) return;
+                chatTurnstileWidgetId = turnstile.render(chatTurnstileContainer, {
+                    sitekey: turnstileSiteKey,
+                    callback: (token) => {
+                        chatTurnstileToken = token;
+                        updateSendState();
+                        setTimeout(() => {
+                            if (chatTurnstileToken === token) chatTurnstileContainer.style.display = 'none';
+                        }, 3000);
+                    },
+                    'expired-callback': () => {
+                        chatTurnstileToken = '';
+                        chatTurnstileContainer.style.display = '';
+                        updateSendState();
+                    },
+                    'error-callback': () => {
+                        chatTurnstileToken = '';
+                        chatTurnstileContainer.style.display = '';
+                        updateSendState();
+                    },
+                });
+            }
 
             function generateUuid() {
                 return (window.crypto && typeof window.crypto.randomUUID === 'function') ?
@@ -3635,7 +3689,8 @@
             }
 
             function updateSendState() {
-                chatSendBtn.disabled = sending || chatInput.value.trim().length === 0;
+                chatSendBtn.disabled = sending || chatInput.value.trim().length === 0 ||
+                    !chatTurnstileToken;
             }
 
             async function sendMessage() {
@@ -3660,7 +3715,8 @@
                         },
                         body: JSON.stringify({
                             session_id: chatSessionId,
-                            message: text
+                            message: text,
+                            turnstile_token: chatTurnstileToken
                         })
                     });
 
@@ -3691,6 +3747,7 @@
             function openChat() {
                 chatPanel.classList.add('open');
                 chatOpen = true;
+                renderChatTurnstile();
 
                 if (!greeted) {
                     greeted = true;

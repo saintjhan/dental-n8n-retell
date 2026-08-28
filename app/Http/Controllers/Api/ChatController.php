@@ -38,8 +38,9 @@ class ChatController extends Controller
     public function store(Request $request)
     {
         $webhookUrl = config('services.n8n.chat_webhook_url');
+        $turnstileSecret = config('services.turnstile.secret_key');
 
-        if (!$webhookUrl) {
+        if (!$webhookUrl || !$turnstileSecret) {
             return response()->json([
                 'success' => false,
                 'message' => 'Chat agent is not configured yet.',
@@ -58,7 +59,28 @@ class ChatController extends Controller
         $validated = $request->validate([
             'session_id' => ['required', 'string', 'max:100'],
             'message' => ['required', 'string', 'max:1000'],
+            'turnstile_token' => ['required', 'string', 'max:2048'],
         ]);
+
+        $captcha = Http::asForm()->acceptJson()->timeout(8)->post(
+            'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+            [
+                'secret' => $turnstileSecret,
+                'response' => $validated['turnstile_token'],
+                'remoteip' => $request->ip(),
+            ]
+        );
+
+        if (!$captcha->successful() || !$captcha->json('success')) {
+            Log::warning('Turnstile chat verification failed', [
+                'ip' => $request->ip(),
+                'errors' => $captcha->json('error-codes', []),
+            ]);
+            return response()->json([
+                'success' => false,
+                'message' => 'Please complete the verification and try again.',
+            ], 422);
+        }
 
         $key = hash('sha256', $clientId . '|' . $request->ip());
         $ipKey = hash('sha256', (string) $request->ip());

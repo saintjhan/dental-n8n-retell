@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 /**
  * Proxies the website chat widget to the n8n Chat Trigger webhook that
@@ -47,7 +48,7 @@ class ChatController extends Controller
 
         $clientId = $request->header('X-Client-ID');
 
-        if (!$clientId) {
+        if (!$clientId || !Str::isUuid($clientId) || !$request->userAgent()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Invalid client.',
@@ -60,6 +61,11 @@ class ChatController extends Controller
         ]);
 
         $key = hash('sha256', $clientId . '|' . $request->ip());
+        $ipKey = hash('sha256', (string) $request->ip());
+        $ipCount = Cache::get("chat-ip-count:{$ipKey}", 0);
+        if ($ipCount >= 60) {
+            return response()->json(['success' => false, 'message' => 'Please try again later.'], 429);
+        }
 
         // Max 40 messages per 5 minutes per visitor.
         $history = Cache::get("chat-history:{$key}", []);
@@ -86,6 +92,7 @@ class ChatController extends Controller
 
         $history[] = now()->timestamp;
         Cache::put("chat-history:{$key}", array_values($history), now()->addMinutes(5));
+        Cache::put("chat-ip-count:{$ipKey}", $ipCount + 1, now()->addMinutes(5));
 
         $httpRequest = Http::acceptJson()->timeout(25);
 

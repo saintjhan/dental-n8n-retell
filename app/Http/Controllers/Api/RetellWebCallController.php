@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 class RetellWebCallController extends Controller
 {
@@ -14,8 +15,9 @@ class RetellWebCallController extends Controller
     {
         $apiKey = config('services.retell.api_key');
         $agentId = config('services.retell.agent_id');
+        $turnstileSecret = config('services.turnstile.secret_key');
 
-        if (!$apiKey || !$agentId) {
+        if (!$apiKey || !$agentId || !$turnstileSecret) {
             return response()->json([
                 'success' => false,
                 'message' => 'Voice agent is not configured yet.',
@@ -31,11 +33,37 @@ class RetellWebCallController extends Controller
             ], 400);
         }
 
+        if (!Str::isUuid($clientId) || !$request->userAgent()) {
+            return response()->json(['success' => false, 'message' => 'Invalid client.'], 400);
+        }
+
         $validated = $request->validate([
             'patient_name' => ['required', 'string', 'max:120'],
             'patient_email' => ['required', 'email', 'max:160'],
             'patient_phone' => ['required', 'string', 'max:30', 'regex:/^[0-9+\-\s()]{7,}$/'],
+            'turnstile_token' => ['required', 'string', 'max:2048'],
         ]);
+
+        $captcha = Http::asForm()->acceptJson()->timeout(8)->post(
+            'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+            [
+                'secret' => $turnstileSecret,
+                'response' => $validated['turnstile_token'],
+                'remoteip' => $request->ip(),
+            ]
+        );
+
+        if (!$captcha->successful() || !$captcha->json('success')) {
+            Log::warning('Turnstile verification failed', [
+                'ip' => $request->ip(),
+                'errors' => $captcha->json('error-codes', []),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Please complete the verification and try again.',
+            ], 422);
+        }
 
         // Digits-only, matching the same normalization rule used elsewhere
         // (Retell prompt, Laravel storage) so this stays consistent.
@@ -45,6 +73,19 @@ class RetellWebCallController extends Controller
             'sha256',
             $clientId . '|' . $request->ip()
         );
+        $ipKey = hash('sha256', (string) $request->ip());
+        $ipCalls = Cache::get("call-ip-history:{$ipKey}", []);
+        $ipCalls = array_filter($ipCalls, fn ($timestamp) => $timestamp > now()->subMinutes(10)->timestamp);
+        if (count($ipCalls) >= 5) {
+            return response()->json(['success' => false, 'message' => 'Please try again later.'], 429);
+        }
+
+        $lock = Cache::lock("starting-call:{$key}", 15);
+        if (!$lock->get()) {
+            return response()->json(['success' => false, 'message' => 'Please wait a moment and try again.'], 429);
+        }
+
+        try {
 
         if (Cache::has("active-call:{$key}")) {
             return response()->json([
@@ -59,7 +100,7 @@ class RetellWebCallController extends Controller
             return $timestamp > now()->subMinutes(10)->timestamp;
         });
 
-        if (count($calls) >= 10) {
+        if (count($calls) >= 3) {
             return response()->json([
                 'success' => false,
                 'message' => 'To ensure fair access for all visitors, you have reached the maximum number of voice consultations. Please try again in about 10 minutes.',
@@ -121,12 +162,17 @@ class RetellWebCallController extends Controller
             array_values($calls),
             now()->addMinutes(10)
         );
+        $ipCalls[] = now()->timestamp;
+        Cache::put("call-ip-history:{$ipKey}", array_values($ipCalls), now()->addMinutes(10));
 
         return response()->json([
             'success' => true,
             'access_token' => $data['access_token'] ?? null,
             'call_id' => $data['call_id'] ?? null,
         ]);
+        } finally {
+            $lock->release();
+        }
     }
     public function endCall(Request $request)
     {

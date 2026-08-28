@@ -7,6 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Calago Dental Clinic | A Better Way to Smile Brighter</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('images/tooth.ico') }}">
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -3172,6 +3173,7 @@
                     <label for="patientPhone">Phone Number <span class="required-mark">*</span></label>
                     <input type="tel" id="patientPhone" placeholder="09123456789" autocomplete="tel">
                 </div>
+                <div id="turnstile-container" aria-label="Security verification"></div>
                 <p class="form-note">All fields are required before you can start the call.</p>
             </div>
 
@@ -3191,6 +3193,8 @@
         } from "https://cdn.jsdelivr.net/npm/retell-client-js-sdk@2/+esm";
 
         const retellWebClient = new RetellWebClient();
+        const turnstileSiteKey = @json(config('services.turnstile.site_key'));
+        let turnstileToken = '';
 
         const rootStyles = getComputedStyle(document.documentElement);
         const COLOR_OK = rootStyles.getPropertyValue('--teal-700').trim();
@@ -3224,6 +3228,18 @@
         const patientEmailInput = document.getElementById('patientEmail');
         const patientPhoneInput = document.getElementById('patientPhone');
 
+        const turnstileContainer = document.getElementById('turnstile-container');
+        function renderTurnstile() {
+            if (!turnstileContainer || !turnstileSiteKey || !window.turnstile) return false;
+            turnstile.render(turnstileContainer, {
+                sitekey: turnstileSiteKey,
+                callback: (token) => { turnstileToken = token; validatePreCallForm(); },
+                'expired-callback': () => { turnstileToken = ''; validatePreCallForm(); },
+                'error-callback': () => { turnstileToken = ''; validatePreCallForm(); },
+            });
+            return true;
+        }
+
         function isValidEmail(value) {
             return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
         }
@@ -3238,7 +3254,7 @@
             const emailOk = isValidEmail(patientEmailInput.value);
             const phoneOk = isValidPhone(patientPhoneInput.value);
 
-            const allValid = nameOk && emailOk && phoneOk;
+            const allValid = nameOk && emailOk && phoneOk && Boolean(turnstileToken);
 
             if (!isCallActive) {
                 startCallBtn.disabled = !allValid;
@@ -3266,6 +3282,9 @@
         markInvalidOnBlur(patientNameInput, (v) => v.trim().length > 1);
         markInvalidOnBlur(patientEmailInput, isValidEmail);
         markInvalidOnBlur(patientPhoneInput, isValidPhone);
+        const turnstileWait = setInterval(() => {
+            if (renderTurnstile()) clearInterval(turnstileWait);
+        }, 100);
 
         function resetModalState() {
             statusText.style.color = COLOR_OK;
@@ -3279,6 +3298,10 @@
             startCallBtn.textContent = 'Start Call';
             cancelBtn.textContent = 'Close';
             [patientNameInput, patientEmailInput, patientPhoneInput].forEach(el => el.classList.remove('invalid'));
+            turnstileToken = '';
+            if (window.turnstile && turnstileContainer) {
+                turnstile.reset();
+            }
             validatePreCallForm();
         }
 
@@ -3355,7 +3378,8 @@
                     body: JSON.stringify({
                         patient_name: patientNameInput.value.trim(),
                         patient_email: patientEmailInput.value.trim(),
-                        patient_phone: patientPhoneInput.value.trim()
+                        patient_phone: patientPhoneInput.value.trim(),
+                        turnstile_token: turnstileToken
                     }),
                 });
 
@@ -3727,7 +3751,10 @@
             const chooserChatOption = document.getElementById('chooserChatOption');
             const chooserVoiceOption = document.getElementById('chooserVoiceOption');
 
-            const triggerIds = ['talkBtn', 'fabBtn', 'bookBtn', 'patientsCallBtn', 'ctaTalkBtn'];
+            // The floating phone button is the dedicated voice widget, so it
+            // opens the Retell form directly instead of showing the chooser.
+            const triggerIds = ['talkBtn', 'bookBtn', 'patientsCallBtn', 'ctaTalkBtn'];
+            const voiceFabBtn = document.getElementById('fabBtn');
 
             function openChooser() {
                 chooserOverlay.classList.add('open');
@@ -3741,6 +3768,14 @@
                 const btn = document.getElementById(id);
                 if (btn) btn.addEventListener('click', openChooser);
             });
+
+            if (voiceFabBtn) {
+                voiceFabBtn.addEventListener('click', () => {
+                    if (typeof window.openAriannaVoiceModal === 'function') {
+                        window.openAriannaVoiceModal();
+                    }
+                });
+            }
 
             chooserClose.addEventListener('click', closeChooser);
 

@@ -15,7 +15,7 @@ Route::middleware('n8n.token')->post('/appointments/reschedule', [AppointmentWeb
 Route::middleware('throttle:6,1')->post('/retell/web-call', [RetellWebCallController::class, 'store']);
 Route::middleware('throttle:20,1')->post('/retell/end-call', [RetellWebCallController::class, 'endCall']);
 
-Route::middleware('throttle:45,5')->post('/chat/message', [ChatController::class, 'store']);
+Route::middleware(['web', 'throttle:45,5'])->post('/chat/message', [ChatController::class, 'store']);
 
 Route::middleware('n8n.token')->get('/appointments/recall-candidates', [AppointmentWebhookController::class, 'recallCandidates']);
 Route::middleware('n8n.token')->get('/appointments/due-reminders', [AppointmentWebhookController::class, 'dueReminders']);

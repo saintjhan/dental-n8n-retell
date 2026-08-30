@@ -56,30 +56,36 @@ class ChatController extends Controller
             ], 400);
         }
 
+        $chatVerified = (bool) $request->session()->get('chat_verified', false);
+
         $validated = $request->validate([
             'session_id' => ['required', 'string', 'max:100'],
             'message' => ['required', 'string', 'max:1000'],
-            'turnstile_token' => ['required', 'string', 'max:2048'],
+            'turnstile_token' => [$chatVerified ? 'nullable' : 'required', 'string', 'max:2048'],
         ]);
 
-        $captcha = Http::asForm()->acceptJson()->timeout(8)->post(
-            'https://challenges.cloudflare.com/turnstile/v0/siteverify',
-            [
-                'secret' => $turnstileSecret,
-                'response' => $validated['turnstile_token'],
-                'remoteip' => $request->ip(),
-            ]
-        );
+        if (!$chatVerified) {
+            $captcha = Http::asForm()->acceptJson()->timeout(8)->post(
+                'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+                [
+                    'secret' => $turnstileSecret,
+                    'response' => $validated['turnstile_token'],
+                    'remoteip' => $request->ip(),
+                ]
+            );
 
-        if (!$captcha->successful() || !$captcha->json('success')) {
-            Log::warning('Turnstile chat verification failed', [
-                'ip' => $request->ip(),
-                'errors' => $captcha->json('error-codes', []),
-            ]);
-            return response()->json([
-                'success' => false,
-                'message' => 'Please complete the verification and try again.',
-            ], 422);
+            if (!$captcha->successful() || !$captcha->json('success')) {
+                Log::warning('Turnstile chat verification failed', [
+                    'ip' => $request->ip(),
+                    'errors' => $captcha->json('error-codes', []),
+                ]);
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Please complete the verification and try again.',
+                ], 422);
+            }
+
+            $request->session()->put('chat_verified', true);
         }
 
         $key = hash('sha256', $clientId . '|' . $request->ip());
@@ -155,6 +161,7 @@ class ChatController extends Controller
         return response()->json([
             'success' => true,
             'reply' => $reply,
+            'chat_verified' => true,
         ]);
     }
 }

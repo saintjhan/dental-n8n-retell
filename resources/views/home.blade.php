@@ -3589,20 +3589,22 @@
             let greeted = false;
             let chatTurnstileToken = '';
             let chatTurnstileWidgetId = null;
+            let chatTurnstileVerified = @json((bool) session('chat_verified', false));
             const turnstileSiteKey = @json(config('services.turnstile.site_key'));
             const chatTurnstileContainer = document.getElementById('chat-turnstile-container');
 
             function renderChatTurnstile() {
                 if (chatTurnstileWidgetId !== null || !turnstileSiteKey ||
                     !chatTurnstileContainer || !window.turnstile) return;
+                if (chatTurnstileVerified) {
+                    chatTurnstileContainer.style.display = 'none';
+                    return;
+                }
                 chatTurnstileWidgetId = turnstile.render(chatTurnstileContainer, {
                     sitekey: turnstileSiteKey,
                     callback: (token) => {
                         chatTurnstileToken = token;
                         updateSendState();
-                        setTimeout(() => {
-                            if (chatTurnstileToken === token) chatTurnstileContainer.style.display = 'none';
-                        }, 3000);
                     },
                     'expired-callback': () => {
                         chatTurnstileToken = '';
@@ -3690,12 +3692,12 @@
 
             function updateSendState() {
                 chatSendBtn.disabled = sending || chatInput.value.trim().length === 0 ||
-                    !chatTurnstileToken;
+                    (!chatTurnstileVerified && !chatTurnstileToken);
             }
 
             async function sendMessage() {
-   	        const text = chatInput.value.trim();
-   	        if (!text || sending || !chatTurnstileToken) return;
+                const text = chatInput.value.trim();
+                if (!text || sending || (!chatTurnstileVerified && !chatTurnstileToken)) return;
 
                 sending = true;
                 addBubble(text, 'user');
@@ -3716,7 +3718,7 @@
                         body: JSON.stringify({
                             session_id: chatSessionId,
                             message: text,
-                            turnstile_token: chatTurnstileToken
+                            ...(chatTurnstileVerified ? {} : { turnstile_token: chatTurnstileToken })
                         })
                     });
 
@@ -3729,8 +3731,20 @@
                     hideTyping();
 
                     if (!res.ok || !data.success) {
+                        if (res.status === 422 && !chatTurnstileVerified) {
+                            chatTurnstileToken = '';
+                            if (window.turnstile && chatTurnstileWidgetId !== null) {
+                                turnstile.reset(chatTurnstileWidgetId);
+                            }
+                        }
                         addBubble(data.message || "Sorry, I couldn't process that. Please try again.", 'error');
                         return;
+                    }
+
+                    if (data.chat_verified) {
+                        chatTurnstileVerified = true;
+                        chatTurnstileToken = '';
+                        chatTurnstileContainer.style.display = 'none';
                     }
 
                     addBubble(data.reply || "Sorry, I didn't catch that — could you rephrase?", 'agent');
@@ -3740,12 +3754,7 @@
                     console.error('Chat error:', err);
                 } finally {
                     sending = false;
-                    chatTurnstileToken = '';
                     updateSendState();
-                    if (window.turnstile && chatTurnstileWidgetId !== null) {
-                        chatTurnstileContainer.style.display = '';
-                        turnstile.reset(chatTurnstileWidgetId);
-                    }
                 }
             }
 

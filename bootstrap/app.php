@@ -13,6 +13,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
           $middleware->trustProxies(at: '*');
+	  $middleware->validateCsrfTokens(except: [
+              'api/chat/message',
+          ]);
 	  $middleware->alias([
             'n8n.token' => \App\Http\Middleware\VerifyN8nToken::class,
         ]);

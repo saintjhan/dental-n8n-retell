@@ -3605,6 +3605,9 @@
                     callback: (token) => {
                         chatTurnstileToken = token;
                         updateSendState();
+                        setTimeout(() => {
+                            if (chatTurnstileToken === token) chatTurnstileContainer.style.display = 'none';
+                        }, 2000);
                     },
                     'expired-callback': () => {
                         chatTurnstileToken = '';

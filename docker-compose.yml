@@ -5,45 +5,33 @@ services:
       dockerfile: Dockerfile
     restart: unless-stopped
     volumes:
-      # Named volumes persist data across redeploys/rebuilds
       - laravel_storage:/var/www/html/storage
       - laravel_sqlite_data:/var/www/html/database/data
-      # Real public/ files live baked into the image; entrypoint.sh copies
-      # them into this shared volume on every start so the separate nginx
-      # container can serve them too.
       - laravel_public:/var/www/html/public_shared
     environment:
-      APP_NAME: "Calago Dental Clinic"
-      APP_ENV: production
-      APP_DEBUG: "false"
-      APP_URL: "https://dental.jhands.tech"    # <-- change to your real subdomain
-      APP_KEY: "base64:AomcY0xBL39d6SQluVsrDxlPtIj15wJzYEbvERTvCHA="                                  # <-- paste output of `php artisan key:generate --show`
-
-      LOG_CHANNEL: stack
-      LOG_LEVEL: error
-
-      DB_CONNECTION: sqlite
-      DB_DATABASE: /var/www/html/database/data/database.sqlite
-
-      SESSION_DRIVER: database
-      SESSION_DOMAIN: ".jhands.tech"             # <-- change to your real domain
-      QUEUE_CONNECTION: database
-      CACHE_STORE: database
-
-      MAIL_MAILER: log                              # <-- switch to smtp + real creds when ready
-
-      RETELL_API_KEY: "key_01e785310f96e43e7bdf0f72fa08"                            # <-- fill in
-      RETELL_AGENT_ID: "agent_9d7578129e35fcafe47ec1a40e"                           # <-- fill in
-      N8N_API_TOKEN: "CMWyT91eiDisZGEV6tNbyJWDTSuSaZuNfUeoT15F"                             # <-- must match the token n8n sends in its Authorization header
-
-      N8N_CHAT_WEBHOOK_URL: "https://n8n-ocnm.srv1873879.hstgr.cloud/webhook/chat"
-      N8N_CHAT_WEBHOOK_TOKEN: "FZe9K1v0pBEJkW1x2cVrAaFxiItvwqFKl02w8Rzz"
-
-      TURNSTILE_SITE_KEY: 0x4AAAAAAEellvlvxVgh_J4D
-      TURNSTILE_SECRET_KEY: 0x4AAAAAAEellmYSQ51oy37rpIFm-LSZ3SU
-
-      ADMIN_EMAIL: "admin@calago.com"                               # <-- fill in, used by AdminUserSeeder
-      ADMIN_PASSWORD: "calago@dental2026"                             # <-- fill in, change after first login
+      APP_NAME: ${APP_NAME}
+      APP_ENV: ${APP_ENV}
+      APP_DEBUG: ${APP_DEBUG}
+      APP_URL: ${APP_URL}
+      APP_KEY: ${APP_KEY}
+      LOG_CHANNEL: ${LOG_CHANNEL}
+      LOG_LEVEL: ${LOG_LEVEL}
+      DB_CONNECTION: ${DB_CONNECTION}
+      DB_DATABASE: ${DB_DATABASE}
+      SESSION_DRIVER: ${SESSION_DRIVER}
+      SESSION_DOMAIN: ${SESSION_DOMAIN}
+      QUEUE_CONNECTION: ${QUEUE_CONNECTION}
+      CACHE_STORE: ${CACHE_STORE}
+      MAIL_MAILER: ${MAIL_MAILER}
+      RETELL_API_KEY: ${RETELL_API_KEY}
+      RETELL_AGENT_ID: ${RETELL_AGENT_ID}
+      N8N_API_TOKEN: ${N8N_API_TOKEN}
+      N8N_CHAT_WEBHOOK_URL: ${N8N_CHAT_WEBHOOK_URL}
+      N8N_CHAT_WEBHOOK_TOKEN: ${N8N_CHAT_WEBHOOK_TOKEN}
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
     networks:
       - internal
 
@@ -53,10 +41,10 @@ services:
       dockerfile: Dockerfile
     restart: unless-stopped
     environment:
-      OPENAI_API_KEY: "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"
-      TRIAGE_SERVICE_TOKEN: "TnFQ64c5rLRjqePqSs5mjqXdapDGTAeb"
-      EMERGENCY_NOTIFY_WEBHOOK_URL: "https://n8n-ocnm.srv1873879.hstgr.cloud/webhook/emergency-notify"
-      EMERGENCY_NOTIFY_TOKEN: "NvOyU7i6E7i6ZSjbM40qoVuH2JzT9ux9"
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      TRIAGE_SERVICE_TOKEN: ${TRIAGE_SERVICE_TOKEN}
+      EMERGENCY_NOTIFY_WEBHOOK_URL: ${EMERGENCY_NOTIFY_WEBHOOK_URL}
+      EMERGENCY_NOTIFY_TOKEN: ${EMERGENCY_NOTIFY_TOKEN}
     networks:
       - internal
     labels:
@@ -78,7 +66,7 @@ services:
       - internal
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.calago-web.rule=Host(`dental.jhands.tech`)"   # <-- change domain
+      - "traefik.http.routers.calago-web.rule=Host(`dental.jhands.tech`)"
       - "traefik.http.routers.calago-web.entrypoints=websecure"
       - "traefik.http.routers.calago-web.tls.certresolver=letsencrypt"
       - "traefik.http.services.calago-web.loadbalancer.server.port=80"

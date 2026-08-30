@@ -3694,8 +3694,8 @@
             }
 
             async function sendMessage() {
-                const text = chatInput.value.trim();
-                if (!text || sending) return;
+   	        const text = chatInput.value.trim();
+   	        if (!text || sending || !chatTurnstileToken) return;
 
                 sending = true;
                 addBubble(text, 'user');
@@ -3740,7 +3740,12 @@
                     console.error('Chat error:', err);
                 } finally {
                     sending = false;
+                    chatTurnstileToken = '';
                     updateSendState();
+                    if (window.turnstile && chatTurnstileWidgetId !== null) {
+                        chatTurnstileContainer.style.display = '';
+                        turnstile.reset(chatTurnstileWidgetId);
+                    }
                 }
             }
 
